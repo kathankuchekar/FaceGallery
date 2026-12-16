@@ -1,0 +1,13 @@
+.index-indicator {margin:1rem .5rem 0; font-size:.85rem; text-align:left; color:#385343; overflow-wrap:anywhere}
+.index-indicator::before {content:"";display:inline-block;width:.55rem;height:.55rem;background:#70906b;border-radius:50%;margin-right:.5rem}
+.index-stats {display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:.7rem}
+.index-stats div {background:#ebeee7;border-radius:.8rem;padding:1rem}
+.index-stats strong {display:block;font:1.7rem Georgia,serif;color:#385343}
+.index-line {display:flex;flex-wrap:wrap;gap:.5rem;justify-content:space-between;align-items:center;overflow-wrap:anywhere}
+.index-line span {color:#385343;text-transform:capitalize}
+.indexing progress {display:block;width:100%;margin:.7rem 0;height:.8rem;accent-color:#385343}
+.indexing select {background:white;border:1px solid #c6cebf;padding:.45rem;border-radius:.5rem}
+.indexing input {margin-right:.6rem;accent-color:#385343}
+.indexing p {overflow-wrap:anywhere}
+.indexing label {cursor:pointer}
+.sidebar {overflow-y:auto}

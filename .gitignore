@@ -1,0 +1,42 @@
+# Dependency directories and generated build output
+node_modules/
+dist/
+target/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Private libraries, fixtures and derived data
+private-fixtures/
+local-data/
+photos-local/
+embeddings/
+thumbnails/
+.cache/
+*.sqlite
+*.sqlite3
+*.db
+*.sqlite-*
+*.sqlite3-*
+*.db-*
+
+# Local credentials and logs
+.env
+.env.*
+!.env.example
+*.log
+backend/models/*.onnx
+
+# Local photos, exported vectors and Windows builds
+*.[jJ][pP][gG]
+*.[jJ][pP][eE][gG]
+*.[pP][nN][gG]
+!apps/desktop/src-tauri/icons/*.png
+*.[wW][eE][bB][pP]
+*.npy
+*.npz
+*.exe
+*.msi
+*.pem
+*.key

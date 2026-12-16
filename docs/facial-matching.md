@@ -1,0 +1,26 @@
+# People and Review
+
+In Library choose **Enable smarter review** for v6 or **Enable automatic indexing** for earlier catalogues. This requires an explicit verified backup. The transaction adds matching metadata, decisions, an active-face view and protection for existing assignments. A failure rolls back schema changes. Fresh catalogues start at v7. No personal catalogue is needed for the tests.
+
+## Using the feature
+
+1. Add a source and watch the Indexing page. Automatic processing fills in missing detections and embeddings. With automatic processing disabled, use manual detection and **View Faces → Generate missing**.
+2. Open **People**. The Library shortcut opens this page. **Find People** here groups available new embeddings across all registered sources. The count of photos without a detection run includes unprocessed photos, including unavailable ones. Zero detected faces is a completed run.
+3. Groups appear by default at three distinct photo IDs. Change **Minimum photos per person** and press Enter or click away. The minimum is stored in the catalogue. **Show infrequent people** temporarily includes small groups and singleton candidates in the current view. Named or explicitly confirmed people remain visible below the minimum while they have current members.
+4. Open a group to browse its photos. This filters the virtualized Library by a set of photo IDs. A shared photo appears in each applicable group once. Multiple detections and overlapping source roots cannot inflate counts. Separate files with identical content remain separate catalogue photos. No albums copy files.
+5. **Review** shows uncertain matches against visible groups. Showing infrequent people here reveals suggestions against smaller groups. **Confirm selected** confirms membership for the selected faces. **Different person** keeps the face unassigned and records rejection of that suggestion. **Skip** puts the suggestion after pending ones for later review. None of these actions deletes a photograph.
+6. With automatic processing disabled, run **Find People** after processing a new source. A hidden candidate with two matching photos can become visible when a third distinct photo joins it. Changing the minimum only updates visibility. A restart reads saved results. Cache clearing discards previews only.
+
+## Matching policy
+
+Only the active detection for the current file size, modification time, YuNet version and registered photo membership participates. A disconnected source retains its history and unavailable previews may show placeholders. Removing the last source hides its photos. Current embedding selection requires an exact SFace identifier, weight hash and preprocessing version. The backend checks finite 128D vectors and normalizes them before cosine comparisons. No raw vectors go to the frontend.
+
+Matching runs on the serial CPU worker and never opens originals. It compares batches of up to 256 new faces against blocks of 512 prior groups. Schema 7 selects up to 16 distinct examples per existing group. Earlier schemas use the first three eligible current members in stable face ID order. Representatives are selected on demand from saved memberships without duplicating their vectors. Low confidence (below 0.85) or small faces (shorter edge below 24 upright pixels) cannot seed automatic matching as representatives unless confirmed. These are preliminary quality filters.
+
+New faces can join an established group when the weakest representative score reaches 0.51 and the strongest score leads the runner-up by at least 0.06. Balanced mode adds a second route based on [agreement across examples](recognition.md). Competing faces from the same photo and unreliable inputs require review. Scores from 0.40 can generate suggestions. Scores are similarity measures, never probabilities. The review floor and ambiguity margin are conservative engineering choices pending broader evaluation.
+
+Remaining reliable new faces are grouped by scikit-learn complete linkage with precomputed cosine distances and a 0.49 distance cutoff. Distinct faces from a single photo cannot automatically join the same cluster. This can split collages or mirrors. Isolated candidates stay hidden at the default threshold. New inputs do not merge two established groups. Batches and arrival order can affect fragmentation. Force-redetection archives the old face IDs and their decisions. Unambiguous matches on an unchanged photo can retain corrections. Ambiguous detections need manual review.
+
+Schema 4 keeps faces.person_id as the sole membership reference. The confirmed field protects existing and reviewed assignments. match_results records processing per embedding. match_candidates stores review decisions. clustering_runs records algorithm, settings, compatibility keys, timing and counts per committed batch. Each batch checks the catalogue snapshot before committing. An interrupted job can be retried without reprocessing completed batches. The database and its backups contain biometric data. Face crops use the same bounded disposable cache as thumbnails.
+
+See [evaluation and limitations](evaluation.md). See [People management](people-management.md) for manual changes and multi-person albums. [Background indexing](indexing.md) runs this automatically.

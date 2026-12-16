@@ -1,0 +1,14 @@
+{
+  "name": "SFace",
+  "artifact": "face_recognition_sface_2021dec.onnx",
+  "upstream": "https://github.com/opencv/opencv_zoo",
+  "revision": "48b10fa505aeb51fbd127fc60a5c660040e823b7",
+  "directory": "models/face_recognition_sface",
+  "sha256": "0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79",
+  "bytes": 38696353,
+  "license": "Apache-2.0, see SFace-LICENSE.txt",
+  "runtime": "Python 3.11, opencv-python-headless 4.14.0.94, NumPy 2.4.6, OpenCV DNN CPU",
+  "preprocessing": "v1: full-resolution EXIF upright uint8 BGR, five YuNet points, FaceRecognizerSF.alignCrop 112x112, feature, L2 normalization",
+  "dimensions": 128,
+  "dtype": "<f4"
+}
