@@ -12,7 +12,7 @@ The inspector needs a readable original for the temporary 1600-pixel preview. It
 
 ## Database versions
 
-Fresh catalogues use v2. A v1 catalogue remains usable for browsing until the user chooses **Enable face detection** and **Back up and upgrade**. The service verifies a SQLite snapshot in the data directory's backups folder, applies schema_v2.sql in a transaction and checks integrity, foreign keys and catalogue identity before committing. On failure the transaction rolls back. Keep the verified backup with the matching settings. A v1 application cannot open a v2 database. Restoring an older snapshot would lose subsequent catalogue changes.
+Fresh catalogues use v7. A v1 catalogue remains usable for browsing until the user chooses **Update library**. The service verifies a SQLite snapshot in the data directory's backups folder, applies the required migrations in a transaction and checks integrity, foreign keys and catalogue identity before committing. On failure the transaction rolls back. Keep the verified backup with the matching settings. A v1 application cannot open a v2 database. Restoring an older snapshot would lose subsequent catalogue changes.
 
 ## Model and geometry
 

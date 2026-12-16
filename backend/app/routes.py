@@ -15,6 +15,13 @@ from .detection_service import inspection, upgrade
 from .catalogue_storage import backup, relocate, usage
 
 
+class Appearance(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    theme: Literal["light", "dark", "system"] = "light"
+    photos: int = Field(100, ge=50, le=200, multiple_of=10)
+    people: int = Field(100, ge=50, le=200, multiple_of=10)
+
+
 class Selection(BaseModel):
     model_config = ConfigDict(extra="forbid")
     path: str
@@ -50,6 +57,20 @@ def catalogue_router(cat):
         if not entry or entry[1] != purpose or entry[2] <= time.monotonic():
             raise HTTPException(400, "Select a folder again.")
         return entry[0]
+
+    @router.get("/appearance")
+    def appearance():
+        with cat.db() as db:
+            row = db.execute("SELECT value FROM app_metadata WHERE key='appearance'").fetchone()
+            return Appearance.model_validate_json(row[0]) if row else Appearance()
+
+    @router.put("/appearance")
+    def set_appearance(settings: Appearance):
+        with cat.db() as db:
+            db.execute("""INSERT INTO app_metadata(key,value) VALUES('appearance',?)
+                          ON CONFLICT(key) DO UPDATE SET value=excluded.value""",
+                       (settings.model_dump_json(),))
+        return settings
 
     @router.get("/sources")
     def sources():

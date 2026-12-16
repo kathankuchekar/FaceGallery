@@ -4,7 +4,7 @@ SFace converts an aligned face to 128 numbers for later matching. A ready embedd
 
 ## Desktop workflow
 
-Embeddings were introduced in schema 3. New catalogues use schema 6. **Library → Enable automatic indexing → Back up and upgrade** verifies a snapshot in the selected data directory and upgrades older versions in one transaction. If verification fails, SQLite rolls back. Older app versions require the pre-upgrade backup. Until upgrade, version 2 can still view and detect faces. After the upgrade commits, automatic processing starts for registered folders.
+Embeddings were introduced in schema 3. New catalogues use schema 7. **Library → Update library** verifies a snapshot in the selected data directory and upgrades older versions in one transaction. If verification fails, SQLite rolls back. Older app versions require the pre-upgrade backup. Until upgrade, version 2 can still view and detect faces. After the upgrade commits, automatic processing starts for registered folders.
 
 - Choose **Detect Faces** on an unprocessed photo. The CPU worker decodes the original once, saves the YuNet run, then automatically generates embeddings for its faces. A zero-face run requires no SFace initialization.
 - Choose **View Faces (N)** for a saved run. This reads status and retrieves the upright inspection preview without running either model's inference. The original must still be available. For existing detections choose **Generate missing**. **Retry missing faces** processes only unfinished, failed or incompatible records.

@@ -5,6 +5,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 
 type Action =
+  | { kind: "appearance" }
+  | { kind: "set_appearance"; payload: Record<string, unknown> }
   | { kind: "cache_limit"; mib: number }
   | { kind: "thumbnail" | "faces" | "inspect"; id: number }
   | { kind: "detect"; id: number; force: boolean }
@@ -99,7 +101,7 @@ export function Storage() {
         event.preventDefault();
         action.mutate({kind:"cache_limit", mib:Number(new FormData(event.currentTarget).get("limit"))});
       }}>
-        <label>Maximum preview size (MiB) <input className="rounded border bg-white p-1 w-24" type="number"
+        <label>Maximum preview size (MiB) <input className="rounded border bg-card p-1 w-24" type="number"
           name="limit" min={1} max={1048576} required defaultValue={query.data.limit}/></label>
         <Button variant="outline" disabled={action.isPending}>Save limit</Button>
       </form>

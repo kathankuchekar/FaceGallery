@@ -8,6 +8,8 @@ use std::sync::Arc;
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Action {
     Sources,
+    Appearance,
+    SetAppearance { payload: Value },
     IndexStatus,
     IndexControl { payload: Value },
     AddSource,
@@ -102,6 +104,10 @@ pub async fn catalogue_action(
         }
         let api = slot.as_ref().unwrap();
         match action {
+            Action::Appearance => api.request(Method::GET, "/appearance", None),
+            Action::SetAppearance { payload } => {
+                api.request(Method::PUT, "/appearance", Some(payload))
+            }
             Action::IndexStatus => api.request(Method::GET, "/indexing/status", None),
             Action::IndexControl { payload } => {
                 api.request(Method::POST, "/indexing/control", Some(payload))

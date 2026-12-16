@@ -263,13 +263,16 @@ class Matching:
                 side = 1.35*max(w,h)
                 if side<1 or side>2*max(image.size):
                     raise ValueError("Invalid preview dimensions.")
-                left,top = x+(w-side)/2,y+(h-side)/2
-                box = (round(left),round(top),round(left+side),round(top+side))
-                crop = image.crop(box).convert("RGB").resize((144,144),Image.Resampling.LANCZOS)
+                # Shift edge portraits into the photo instead of padding with black.
+                side = min(round(side), image.width, image.height)
+                left = min(max(0, round(x+(w-side)/2)), image.width-side)
+                top = min(max(0, round(y+(h-side)/2)), image.height-side)
+                crop = image.crop((left,top,left+side,top+side)).convert("RGB")
+                crop.thumbnail((384,384), Image.Resampling.LANCZOS)
                 output = io.BytesIO()
                 crop.save(output,"JPEG",quality=85)
                 return output.getvalue()
 
         with self.cat.lock:
             _,(x,y,w,h,photo) = resolve()
-            return previews.cached_preview(self.cat,photo,f":face:{face}:144:v1",render)
+            return previews.cached_preview(self.cat,photo,f":face:{face}:384:v2",render)

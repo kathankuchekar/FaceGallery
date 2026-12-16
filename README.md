@@ -4,15 +4,23 @@ This repository contains the Windows desktop app, its local recognition service 
 
 Face Photo Manager is a local-first desktop project for organizing photos by person. It indexes JPEG, PNG and WebP metadata from selected folders into a single SQLite catalogue. Library displays a scrolling thumbnail grid with filenames, dimensions, sizes and availability. People groups compatible saved faces across every registered source.
 
+## Appearance and navigation
+
+Open **Settings · Appearance** to choose Light (default), Dark or System. System follows changes to the Windows color scheme. Photo size applies to Library and albums. Portrait size applies to People and face management. Each setting is saved in the catalogue and follows a verified data move.
+
+Hold **Ctrl** and scroll, or press **Ctrl +** or **Ctrl −** in a grid to adjust thumbnail size from 50% to 200%. Click the percentage or press **Ctrl 0** to reset the active grid. Ordinary scrolling leaves zoom unchanged. The People page displays up to 48 groups at a time. Larger face previews regenerate on demand from available originals without repeating face detection or matching.
+
+A new or current catalogue opens without an upgrade prompt. For older catalogues, choose **Update library** to back up and update, or **Later** to defer. The button remains in Library and the dialog can appear again on the next launch until the upgrade succeeds.
+
 ## Automatic indexing
 
-For catalogues older than v6, choose **Library → Enable automatic indexing → Back up and upgrade**. Fresh catalogues already have it enabled. Adding a folder now discovers photos, detects faces and updates People automatically. Watch **Indexing** for progress and use **Settings · Indexing** to change startup, monitoring, performance and tray behavior. Windows sign-in launch and tray mode are off by default.
+Automatic indexing is enabled on fresh catalogues. Adding a folder now discovers photos, detects faces and updates People automatically. Watch **Indexing** for progress and use **Settings · Indexing** to change startup, monitoring, performance and tray behavior. Windows sign-in launch and tray mode are off by default.
 
 See [automatic processing and recovery](docs/indexing.md) for job controls, low-space behavior and testing.
 
 ## Smarter review
 
-If automatic indexing is already enabled on a v6 catalogue, choose **Library → Enable smarter review → Back up and upgrade**. Open **Review** to confirm similar appearances together or check possible duplicates. In **Settings · Recognition**, analyze pending matches before deciding whether to apply them. Automatic resolution of pending suggestions is off by default. See [recognition settings and safeguards](docs/recognition.md).
+Open **Review** to confirm similar appearances together or check possible duplicates. In **Settings · Recognition**, analyze pending matches before deciding whether to apply them. Automatic resolution of pending suggestions is off by default. See [recognition settings and safeguards](docs/recognition.md).
 
 ## Use the catalogue
 
@@ -25,7 +33,7 @@ The current catalogue records metadata without copying originals. Scans skip lin
 
 ## Detect faces and save embeddings
 
-Use **Library → … → Detect Faces** on one photo. For a v1 through v5 catalogue, choose **Enable automatic indexing** and review the backup and upgrade prompt. Older app versions require the previous database backup. Version 2 can still detect faces without upgrading.
+Use **Library → … → Detect Faces** on one photo. For a v1 through v5 catalogue, review the **Update library** prompt. Older app versions require the previous database backup. Version 2 can still detect faces without upgrading.
 
 New detections on version 3 or later automatically save SFace embeddings locally. For existing detections, open **View Faces → Generate missing**. Choose a face and **Align preview** to inspect the upright crop. See [embedding storage, privacy and tests](docs/face-embeddings.md). Manual controls remain available alongside automatic processing.
 

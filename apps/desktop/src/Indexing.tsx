@@ -51,7 +51,7 @@ export function Indexing({settings=false}:{settings?:boolean}){
   const action=useMutation({mutationFn:(payload:Record<string,unknown>)=>request({kind:"index_control",payload}),
     onSuccess:()=>client.invalidateQueries({queryKey:key})});
   if(!data)return <p>{error?String(error):"Loading indexing status…"}</p>;
-  if(data.upgrade)return <p>Choose Enable automatic indexing in Library to back up and upgrade.</p>;
+  if(data.upgrade)return <p>Choose Update library in Library to enable automatic indexing.</p>;
   const {jobs,stats}=data;
   const save=(settings:Preferences)=>action.mutate({action:"settings",settings});
   const busy=action.isPending;

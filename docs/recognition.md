@@ -2,7 +2,7 @@
 
 ## First use
 
-On a catalogue with automatic indexing, choose **Library → Enable smarter review → Back up and upgrade**. Earlier catalogues show **Enable automatic indexing**. The upgrade verifies a backup in persistent storage and installs schema 7. Keep that backup if you might return to an older release. New catalogues already use schema 7.
+For an older catalogue, choose **Library → Update library**. The upgrade verifies a backup in persistent storage and installs schema 7. Keep that backup if you might return to an older release. New catalogues already use schema 7.
 
 The upgrade preserves existing groups and decisions. It requires no repeat detection or embedding generation. Review uses the saved face vectors. Displaying a missing thumbnail can still read the original to regenerate a preview.
 

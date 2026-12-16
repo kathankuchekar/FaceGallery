@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Dialog } from "radix-ui";
 import { UserRound, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useCardAnchor, useGridZoom, ZoomControls } from "./ZoomControls";
 import { request } from "./Catalogue";
 
 export type Group = { id:number; name:string; named:number; count:number; confirmed:number; cover:number; custom:number };
@@ -100,6 +101,8 @@ export function ManageFaces({mode,person,edit,busy}:{mode:"group"|"ignored"|"una
   const [selected,select]=useState<number[]>([]);
   const [error,setError]=useState("");
   const list=useRecord<{items:Face[];total:number}>({op:"faces",target:person,mode,page});
+  const zoom=useGridZoom("people");
+  const grid=useCardAnchor(zoom,!!list.data);
   if(!list.data) return <p>{list.error?String(list.error):"Loading faces…"}</p>;
   const {items,total}=list.data;
   const ids=items.map(f=>f.id);
@@ -107,6 +110,7 @@ export function ManageFaces({mode,person,edit,busy}:{mode:"group"|"ignored"|"una
   return <section className="people">
     <div className="controls">
       <span>{total} faces · {selected.length} selected</span>
+      <ZoomControls grid="people"/>
       <Button variant="outline" onClick={()=>select(selected.length===ids.length?[]:ids)}>
         {selected.length===ids.length?"Clear selection":"Select page"}</Button>
       {selected.length>0 && (mode==="ignored" ? <Button disabled={busy} onClick={()=>start("restore")}>Restore</Button> :
@@ -120,7 +124,8 @@ export function ManageFaces({mode,person,edit,busy}:{mode:"group"|"ignored"|"una
     </div>
     {error && <p role="alert">{error}</p>}
     {!total && <p>No faces here.</p>}
-    <div className="manage-grid">{items.map(f=><article key={f.id}>
+    <div className="manage-grid" ref={grid} style={{"--card-width":(zoom*1.35+40)+"px"} as React.CSSProperties}>
+      {items.map(f=><article key={f.id} data-card={f.id}>
       <button title={f.name} aria-pressed={selected.includes(f.id)}
         onClick={()=>select(selected.includes(f.id)?selected.filter(id=>id!==f.id):[...selected,f.id])}>
         <Portrait id={f.id}/><span>{f.name}</span>

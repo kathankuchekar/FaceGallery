@@ -1,6 +1,6 @@
 # People and manual corrections
 
-Open **Library → Enable smarter review → Back up and upgrade** for v6. Earlier versions show **Enable automatic indexing**. The app verifies the backup in persistent data and checks SQLite integrity and foreign keys before committing schema v7. Use the backup with an older build. A new catalogue starts at v7. See [grouped review and duplicate suggestions](recognition.md).
+Choose **Library → Update library** on an older catalogue. The app verifies the backup in persistent data and checks SQLite integrity and foreign keys before committing schema v7. Use the backup with an older build. A new catalogue starts at v7. See [grouped review and duplicate suggestions](recognition.md).
 
 ## Browsing
 

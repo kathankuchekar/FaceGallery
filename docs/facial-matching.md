@@ -1,6 +1,6 @@
 # People and Review
 
-In Library choose **Enable smarter review** for v6 or **Enable automatic indexing** for earlier catalogues. This requires an explicit verified backup. The transaction adds matching metadata, decisions, an active-face view and protection for existing assignments. A failure rolls back schema changes. Fresh catalogues start at v7. No personal catalogue is needed for the tests.
+For an older catalogue choose **Library → Update library**. This requires an explicit verified backup. The transaction adds matching metadata, decisions, an active-face view and protection for existing assignments. A failure rolls back schema changes. Fresh catalogues start at v7. No personal catalogue is needed for the tests.
 
 ## Using the feature
 

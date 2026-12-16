@@ -29,7 +29,7 @@ export function StorageMove({info,disabled}:{info:MoveInfo;disabled:boolean}){
   const busy=disabled||pick.isPending||change.isPending;
   const browse=(scope:Scope)=>{change.reset();pick.mutate(scope);};
   return <>
-    <section className="rounded-2xl border border-[#d4ddd1] bg-[#eef1ea] p-5">
+    <section className="rounded-2xl border border-border bg-muted p-5">
       <h2 className="flex gap-2 items-center"><HardDrive size={21}/> Application storage</h2>
       <p className="path mt-2">{info.current??"Storage is split across multiple folders."}</p>
       {info.pending ? <>

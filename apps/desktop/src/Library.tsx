@@ -1,12 +1,15 @@
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueries, useQueryClient } from "@tanstack/react-query";
 import { FaceInspector } from "./FaceInspector";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { Ellipsis, ImageOff } from "lucide-react";
-import { DropdownMenu } from "radix-ui";
+import { Dialog, DropdownMenu } from "radix-ui";
 import { Button } from "@/components/ui/button";
 import { bytes, request, type Photo } from "./Catalogue";
 
+import { useGridZoom, ZoomControls } from "./ZoomControls";
+
+let upgradeOffered = false;
 const commands = { open: "Open Original Photo", copy: "Copy Image File", reveal: "Show in File Explorer" };
 const pageSize = 50;
 
@@ -76,19 +79,41 @@ export function Library({openFolders,person,find}: {openFolders: () => void; per
       void client.invalidateQueries({queryKey:["catalogue"]});
     },
   });
-  const [columns,setColumns] = useState(1);
+  const zoom = useGridZoom("photos");
+  const [width,setWidth] = useState(0);
+  const columns = Math.max(1,Math.floor((width+12) / (190*zoom/100)));
+  const height = Math.round(168*zoom/100);
+  const pitch = height + 70;
+  const previous = useRef({columns,pitch});
   const scroll = useRef<HTMLDivElement>(null);
   const first = useQuery(photoPage(1,person));
   const count = first.data?.total ?? 0;
-  useEffect(() => {
-    const observer = new ResizeObserver(([entry]) => setColumns(Math.max(1, Math.floor(entry.contentRect.width / 190))));
+  useLayoutEffect(() => {
+    if (first.data?.needs_upgrade && !person && !upgradeOffered) {
+      upgradeOffered = true;
+      setConfirm(true);
+    }
+  },[first.data?.needs_upgrade,person]);
+  useLayoutEffect(() => {
+    const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
     observer.observe(scroll.current!);
     return () => observer.disconnect();
   }, []);
   const virtual = useVirtualizer({
     count: Math.ceil(count / columns), getScrollElement: () => scroll.current,
-    estimateSize: () => 238, overscan: 2,
+    estimateSize: () => pitch, overscan: 2, enabled:width>0,
   });
+  useLayoutEffect(() => {
+    const before = previous.current;
+    previous.current = {columns,pitch};
+    if (before.columns===columns && before.pitch===pitch) return;
+    const el = scroll.current!;
+    const offset = el.scrollTop;
+    const index = Math.floor(offset / before.pitch) * before.columns;
+    virtual.measure();
+    const next = Math.floor(index / columns) * pitch;
+    virtual.scrollToOffset(next + offset % before.pitch * pitch / before.pitch);
+  },[columns,pitch,virtual]);
   const rows = virtual.getVirtualItems();
   const pageNumbers = new Set<number>();
   for (const row of rows) {
@@ -103,20 +128,34 @@ export function Library({openFolders,person,find}: {openFolders: () => void; per
       <span>{first.isPending ? "Loading catalogue…" : `${count.toLocaleString()} ${count === 1 ? "photo" : "photos"}`}</span>
       <Button variant="outline" onClick={openFolders}>{person ? "Back to People" : "Manage Source Folders"}</Button>
       {find && (first.data?.schema ?? 0) >= 5 && <Button onClick={find}>Find People</Button>}
-      {first.data?.needs_upgrade && !confirm &&
-        <Button onClick={() => setConfirm(true)}>{first.data.schema===6?"Enable smarter review":"Enable automatic indexing"}</Button>}
-      <span role="status">{notice}</span>
+      {first.data?.needs_upgrade && !person && !confirm &&
+        <Button onClick={() => setConfirm(true)}>Update library</Button>}
+      {notice && <span role="status">{notice}</span>}
+      <ZoomControls grid="photos"/>
     </div>
-    {confirm && <div className="controls">
-      <p>Back up and upgrade for automatic indexing, adaptive matching and grouped review. Pending suggestions stay available for inspection.
-        Saved results will be reused. Originals stay untouched. Older app versions will need the backup.</p>
-      <Button disabled={upgrade.isPending} onClick={() => upgrade.mutate()}>Back up and upgrade</Button>
-      <Button disabled={upgrade.isPending} variant="outline" onClick={() => setConfirm(false)}>Cancel</Button>
-      {upgrade.error && <p role="alert">{String(upgrade.error)}</p>}
-    </div>}
+    <Dialog.Root open={confirm} onOpenChange={v => {if (!upgrade.isPending) setConfirm(v);}}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="edit-shade"/>
+        <Dialog.Content className="person-editor">
+          <Dialog.Title>Update your photo library</Dialog.Title>
+          <Dialog.Description>
+            This catalogue needs an update for the latest indexing and review features.
+            We’ll verify a backup first and reuse your saved results. Your original photos stay untouched.
+          </Dialog.Description>
+          <small>Keep the backup if you plan to open this catalogue with an older version.</small>
+          {upgrade.error && <p role="alert">{String(upgrade.error)}</p>}
+          <div className="controls">
+            <Button disabled={upgrade.isPending} variant="outline" onClick={() => setConfirm(false)}>Later</Button>
+            <Button disabled={upgrade.isPending} onClick={() => upgrade.mutate()}>
+              {upgrade.isPending ? "Updating…" : "Update library"}
+            </Button>
+          </div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
     {selected && <FaceInspector photo={selected} close={() => select(null)} />}
     {first.error && <p role="alert">{String(first.error)}</p>}
-    <div className="gallery" ref={scroll}>
+    <div className="gallery" ref={scroll} style={{"--preview-height":height+"px"} as React.CSSProperties}>
       {first.data && !count && <p>{person ? "No current photos in this group." : "Your library is empty. Add a source folder to see photos here."}</p>}
       <div style={{height: virtual.getTotalSize(), position:"relative"}}>
         {rows.map(row => <div key={row.key} className="gallery-row" style={{

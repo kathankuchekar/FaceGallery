@@ -28,7 +28,7 @@ function Batch({card,busy,edit,save}:{card:Card}&Pick<Props,"busy"|"edit"|"save"
     </div>
     <div className="flex flex-wrap gap-2">{card.items.map((f,i)=>
       <div key={f.id} className="w-28">
-        <label className="block relative rounded-xl border p-1 cursor-pointer has-checked:bg-[#cce2cf] has-checked:border-[#385343]">
+        <label className="block relative rounded-xl border p-1 cursor-pointer has-checked:bg-accent has-checked:border-primary">
           <input type="checkbox" aria-label={"Select face "+(i+1)} className="absolute top-2 left-2 size-5" checked={ids.includes(f.id)} onChange={()=>choose(f.id)}/>
           <Portrait id={f.face}/>
         </label>

@@ -1,6 +1,6 @@
 # Automatic photo indexing
 
-Open **Library → Enable automatic indexing → Back up and upgrade** on a pre-v6 catalogue. For v6 choose **Enable smarter review**. This verifies a database backup and upgrades to schema 7. Automatic recognition starts after the upgrade. Fresh catalogues start with these settings. No Windows service is installed.
+Choose **Library → Update library** on an older catalogue. This verifies a database backup and upgrades to schema 7. Automatic recognition starts after the upgrade. Fresh catalogues start with these settings. No Windows service is installed.
 
 ## Daily use
 

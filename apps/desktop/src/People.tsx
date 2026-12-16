@@ -1,13 +1,16 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { create } from "zustand";
-import { Check, History, Pencil } from "lucide-react";
+import { History, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { request } from "./Catalogue";
 import { Library, type AlbumFilter } from "./Library";
 import { Editor, ManageFaces, Pages, Portrait, useRecord, type Overview, type Change, type Summary } from "./management";
 import { Review } from "./Review";
+import { useCardAnchor, useGridZoom, ZoomControls } from "./ZoomControls";
 import "./people.css";
+
+const peoplePageSize = 48;
 
 type Page = { items:{id:number;name:string;face:number;skipped:boolean;samples:number[]}[];
   total:number;hidden:number;minimum:number;ready:number;pending:number;unprocessed:number;
@@ -52,11 +55,26 @@ export function People({review}:{review:boolean}) {
     },
   });
   const running=data?.running;
+  const showingPeople = !album && !review && !!directory.data;
+  const zoom = useGridZoom("people",showingPeople);
+  const grid = useCardAnchor(zoom,showingPeople);
+  const returnY = useRef<number | null>(null);
+  function enterAlbum(filter:AlbumFilter) {
+    returnY.current = window.scrollY;
+    open(filter);
+    window.scrollTo(0,0);
+  }
+  useLayoutEffect(() => {
+    if (showingPeople && returnY.current !== null) {
+      window.scrollTo(0,returnY.current);
+      returnY.current = null;
+    }
+  },[showingPeople]);
   useEffect(()=>{
     if(running===false) void client.invalidateQueries({queryKey:["catalogue","manage"]});
   },[running,client]);
   if(!data) return <p role="status">{query.error?String(query.error):"Loading…"}</p>;
-  if(data.upgrade) return <p className="py-6">Choose Enable automatic indexing in Library to back up and upgrade this catalogue.</p>;
+  if(data.upgrade) return <p className="py-6">Choose Update library in Library to enable People.</p>;
   if(!directory.data) return <p>{directory.error?String(directory.error):"Loading groups…"}</p>;
   const {groups,history}=directory.data;
   const busy=action.isPending || data.running;
@@ -112,7 +130,7 @@ export function People({review}:{review:boolean}) {
       {!!data.unprocessed && <small>Check Indexing for background progress. Find People processes saved embeddings.</small>}
       <p role="status">{data.message}</p>
     </>}
-    {review && !data.modern && <p>Choose Enable smarter review in Library to group suggestions.</p>}
+    {review && !data.modern && <p>Choose Update library in Library to group suggestions.</p>}
     {review && <div className="controls">{(["suggestions","unassigned","ignored","duplicates"] as const).filter(n=>n!=="duplicates"||data.modern).map(name=>
       <Button key={name} variant={name===tab?"default":"outline"} onClick={()=>{setTab(name);setPage(1);}}>
         {name[0].toUpperCase()+name.slice(1)}</Button>)}</div>}
@@ -157,30 +175,33 @@ export function People({review}:{review:boolean}) {
             <option value="count">Most photos</option><option value="az">Name A–Z</option>
             <option value="za">Name Z–A</option><option value="new">Recently added</option>
           </select>
+          <ZoomControls grid="people"/>
         </div>
         {ids.length>0 && <div className="controls selection-tools">
           <strong>{ids.length} selected</strong>
           <Button variant="outline" onClick={()=>set([])}>Clear</Button>
           {ids.length>1 && <>
-            <Button onClick={()=>open({people:ids,mode:"all"})}>All together</Button>
-            <Button onClick={()=>open({people:ids,mode:"any"})}>Any selected</Button>
+            <Button onClick={()=>enterAlbum({people:ids,mode:"all"})}>All together</Button>
+            <Button onClick={()=>enterAlbum({people:ids,mode:"any"})}>Any selected</Button>
             <Button variant="outline" disabled={busy} onClick={()=>start({op:"merge",people:ids})}>Merge people</Button>
           </>}
         </div>}
         {!results.length && <p>No groups to show. Check the filters or use Find People after detecting faces.</p>}
-        <div className="group-grid">{results.slice((page-1)*12,page*12).map(g=>
-          <article key={g.id} data-chosen={ids.includes(g.id)}>
+        <div ref={grid} className="group-grid" style={{"--card-width":(zoom*1.7+20)+"px"} as React.CSSProperties}>
+          {results.slice((page-1)*peoplePageSize,page*peoplePageSize).map(g=>
+          <article key={g.id} data-card={g.id} data-chosen={ids.includes(g.id)}>
             <input type="checkbox" aria-label={`Select ${g.name} #${g.id}`} checked={ids.includes(g.id)}
               disabled={ids.length>=500 && !ids.includes(g.id)}
               onChange={()=>set(ids.includes(g.id)?ids.filter(id=>id!==g.id):[...ids,g.id])}/>
-            <button className="group-open" onClick={()=>open({people:[g.id],mode:"all"})}>
-              <Portrait id={g.cover}/><strong>{g.name}</strong><small>#{g.id} · {g.count} {g.count===1?"photo":"photos"}</small>
+            <button className="group-open" onClick={()=>enterAlbum({people:[g.id],mode:"all"})}>
+              <Portrait id={g.cover}/><strong title={g.name}>{g.name}</strong>
+              <small>{!!g.named && "#"+g.id+" · "}{g.count} {g.count===1?"photo":"photos"}</small>
             </button>
             <button className="photo-link" onClick={()=>start({op:"rename",target:g.id})}>
-              {g.named?<><Check size={14}/> Rename</>:"Add name"}</button>
+              <Pencil size={13}/>{g.named?"Rename":"Add name"}</button>
           </article>)}</div>
       </>}
-      <Pages page={page} total={review?data.total:results.length} size={12} go={setPage}/>
+      <Pages page={page} total={review?data.total:results.length} size={review?12:peoplePageSize} go={n=>{setPage(n);window.scrollTo(0,0);}}/>
     </>}
   </section>;
 }

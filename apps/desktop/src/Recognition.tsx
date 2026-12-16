@@ -22,7 +22,7 @@ export function Recognition(){
   const action=useMutation({mutationFn:(payload:Record<string,unknown>)=>request<{message:string}>({kind:"manage",payload}),
     onSuccess:async()=>{analyze.reset();await client.invalidateQueries({queryKey:["catalogue"]});}});
   if(!data)return <p>{error?String(error):"Loading…"}</p>;
-  if(data.upgrade)return <p>Back up and upgrade in Library to enable recognition settings.</p>;
+  if(data.upgrade)return <p>Choose Update library in Library to enable recognition settings.</p>;
   const prefs=data.settings;
   const busy=action.isPending||analyze.isPending;
   const save=(patch:Partial<Settings>)=>action.mutate({op:"configure",settings:{...prefs,...patch}});
