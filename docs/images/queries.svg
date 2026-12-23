@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 382" width="1080" height="382" role="img" aria-labelledby="title desc">
   <title id="title">Median time to read 50 photos from the catalogue</title>
-  <desc id="desc">First page 137.21 to 0.95 milliseconds. Page 500, 149.72 to 13.50. Page 1000, 158.06 to 21.89. Milestone 9.3 compared to 0.2.0.</desc>
+  <desc id="desc">First page 137.21 to 0.95 milliseconds. Page 500, 149.72 to 13.50. Page 1000, 158.06 to 21.89. Before and after the gallery index was added in version 0.2.0.</desc>
   <rect width="1080" height="382" rx="20" fill="#f7f6ef"/>
   <g font-family="Segoe UI, Arial, sans-serif" fill="#183f34" font-size="19">
     <text x="36" y="49" font-size="29" font-weight="600">Gallery query time</text>
     <text x="36" y="82" fill="#4e635a">50,000 synthetic photo records · median of 20 reads · lower is faster</text>
     <rect x="733" y="33" width="17" height="17" rx="4" fill="#d6a65f"/>
-    <text x="760" y="49">Milestone 9.3</text>
+    <text x="760" y="49">Before index</text>
     <rect x="924" y="33" width="17" height="17" rx="4" fill="#24624d"/>
     <text x="953" y="49">v0.2.0</text>
     <path d="M186 107 V339" stroke="#d5dbd4"/><text text-anchor="middle" x="186" y="364" fill="#4e635a" font-size="16">0 ms</text>

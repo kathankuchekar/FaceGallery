@@ -48,7 +48,7 @@ backend/models/*.onnx
 *.pem
 *.key
 
-# Personal notes and local development prompts
-/FaceGallery-Resume.md
-/CODEX_MASTER_PROMPT.md
-/SETUP_VSCODE_CODEX.md
+# Keep working notes, project plans and internal documentation local.
+*.[mM][dD]
+!/README.md
+!/THIRD_PARTY_NOTICES.md

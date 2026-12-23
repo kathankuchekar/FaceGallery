@@ -5,6 +5,8 @@
   &nbsp; · &nbsp; <a href="https://github.com/kathankuchekar/FaceGallery/releases/tag/v0.2.3">v0.2.3 prerelease</a>
   &nbsp; · &nbsp; <a href="#install-on-windows">Install</a>
   &nbsp; · &nbsp; <a href="#a-trip-in-16-photos">Photo tour</a>
+  &nbsp; · &nbsp; <a href="#common-questions">FAQ</a>
+  &nbsp; · &nbsp; <a href="https://github.com/kathankuchekar/FaceGallery/releases">Release notes</a>
   &nbsp; · &nbsp; <a href="#build-from-source">Build from source</a>
 </p>
 
@@ -48,7 +50,7 @@ Expect `True`. If it returns `False`, stop and download both files again. The ch
 
 Wait for pending changes to finish. Use **Settings · Storage → Back up catalogue**, then quit FaceGallery, including the tray icon. Install into the existing program folder and leave application storage in place.
 
-Version 0.2.3 reuses the 0.2.2 catalogue, group IDs, names, embeddings and corrections. Older catalogues may offer **Update library**, which verifies a backup before upgrading. If a storage drive is missing, reconnect it before continuing. See [storage and recovery](docs/storage.md).
+Version 0.2.3 reuses the 0.2.2 catalogue, group IDs, names, embeddings and corrections. Older catalogues may offer **Update library**, which verifies a backup before upgrading. If a storage drive is missing, reconnect it before continuing. See [common questions](#common-questions) for backups and moving storage.
 
 </details>
 
@@ -102,6 +104,38 @@ For group photos, select people and choose **All together** for photos containin
 
 </details>
 
+## Common questions
+
+<details>
+<summary><strong>Can I fix a wrong match?</strong></summary>
+
+Open the album and choose **Manage Faces**. Select the face and choose **Move to person** or **New person**. For a detection that is not a face, choose **Not a face**. You can restore it under **Review → Ignored**.
+
+Wait for pending saves to finish before using **Undo**. Open **History** to check the order of edits. Undo starts with the most recent change.
+
+</details>
+
+<details>
+<summary><strong>How do I move storage to another drive?</strong></summary>
+
+In **Settings · Storage**, choose **Move all application storage** or **Choose another folder**. Check the destination, then select **Confirm move on next launch**. Quit completely, including the tray icon, and reopen with both drives connected. Verify the new paths, albums and backups before reclaiming space on the old drive.
+
+</details>
+
+<details>
+<summary><strong>What does a catalogue backup include?</strong></summary>
+
+**Settings · Storage → Back up catalogue** saves a verified snapshot in the data folder's `backups` directory. It includes saved face embeddings, names, groups, corrections and folder registrations. Keep a separate backup of your original photos. Clearing the image cache only removes generated previews.
+
+</details>
+
+<details>
+<summary><strong>What if I disconnect a photo drive?</strong></summary>
+
+Reconnect the drive and choose **Rescan Folder** to refresh availability. **Remove from Catalogue** detaches a source and leaves its originals on disk. Photos covered by another registered folder remain in the library.
+
+</details>
+
 ## How matching works
 
 ```mermaid
@@ -121,7 +155,7 @@ FaceGallery stores a 128-number representation of each face in SQLite. It compar
 
 - **Privacy.** Originals stay read-only. The catalogue and its backups contain sensitive face data. They rely on your operating system's account and disk protections. FaceGallery adds no database encryption.
 - **Storage.** Clearing previews preserves names, embeddings and corrections. **Settings · Storage** can move data, cache, scratch space and the WebView2 profile. Back up your original photos separately.
-- **Accuracy.** Small faces, poor lighting, unusual angles and similar-looking people can cause missed or incorrect matches. Review shared photos before merging groups. [Read the evaluation](docs/evaluation.md).
+- **Accuracy.** Small faces, poor lighting, unusual angles and similar-looking people can cause missed or incorrect matches. Review shared photos before merging groups.
 
 ## Performance
 
@@ -129,7 +163,7 @@ An index for ordered gallery reads reduced the median time to fetch the first 50
 
 ![Median backend gallery query times before and after indexing. Page 1 fell from 137.21 to 0.95 ms, page 500 from 149.72 to 13.50 ms and page 1000 from 158.06 to 21.89 ms.](docs/images/queries.svg)
 
-*Windows 11 x64, Intel Core Ultra 5 125H, 50,000 synthetic records. This compares Milestone 9.3 with 0.2.0. Timings exclude rendering and recognition.* [Benchmark methods and tradeoffs](docs/performance.md)
+*Windows 11 x64, Intel Core Ultra 5 125H, 50,000 synthetic records. Each bar shows the median of 20 database reads before and after the gallery index was added in v0.2.0. Timings exclude rendering and recognition.*
 
 ## Build from source
 
@@ -147,14 +181,6 @@ $env:FPM_DEV_HOME = Join-Path (Get-Location) '.cache/dev-home'
 npm.cmd --prefix apps/desktop ci
 npm.cmd --prefix apps/desktop run tauri -- dev
 ```
-
-## Documentation
-
-| Using FaceGallery | Engineering |
-| --- | --- |
-| [User guide](docs/guide.md) · [People and Undo](docs/people-management.md) | [Development setup](docs/development.md) · [Windows packaging](docs/packaging.md) |
-| [Indexing and recovery](docs/indexing.md) · [Storage](docs/storage.md) | [Detection](docs/face-detection.md) · [Embeddings](docs/face-embeddings.md) |
-| [Recognition settings](docs/recognition.md) · [What's new](CHANGELOG.md) | [Release checks](docs/release-checklist.md) · [Performance](docs/performance.md) |
 
 ## License
 
