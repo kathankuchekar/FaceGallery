@@ -1,5 +1,6 @@
 """Global person groups. The matching worker never opens an original photo."""
 import io
+from functools import lru_cache
 import json
 import time
 from collections import defaultdict
@@ -65,7 +66,7 @@ def load(db, row):
     return Sample(row["id"],row["photo_id"],normalized(blob),good)
 
 
-def compute(db, rows):
+def compute(db, rows, build=profiles.build_profile):
     fresh = []
     groups,seen = defaultdict(list),defaultdict(set)
     prefs=profiles.settings(db)
@@ -75,7 +76,7 @@ def compute(db, rows):
                 seen[r["person_id"]].add(r["photo_id"])
             else:
                 fresh.append(load(db,r))
-        members=profiles.profiles((r for r in rows if r["person_id"]),prefs)
+        members=profiles.profiles((r for r in rows if r["person_id"]),prefs,build)
         return fresh,members,seen
     for r in rows:
         pid = r["person_id"]
@@ -126,6 +127,7 @@ def commit(db, rows, decisions, duration, source=None, prefs=None):
 class Matching:
     def __init__(self, cat):
         self.cat = cat
+        self.profile = lru_cache(maxsize=512)(profiles.build_profile)
         self.running = False
         self.recheck = False
         self.message = ""
@@ -158,7 +160,7 @@ class Matching:
         with self.cat.db() as db:
             prefs=profiles.settings(db)
             rows = snapshot(db,source)
-            fresh,groups,seen = compute(db,rows)
+            fresh,groups,seen = compute(db,rows,self.profile)
         if not fresh:
             return 0
         decisions = assign(fresh,groups,seen,prefs.mode if prefs else 'conservative')
@@ -177,7 +179,7 @@ class Matching:
                 with self.cat.db() as db:
                     prefs=profiles.settings(db)
                     rows = snapshot(db)
-                    fresh,groups,seen = compute(db,rows)
+                    fresh,groups,seen = compute(db,rows,self.profile)
                 if not fresh:
                     break
                 decisions = assign(fresh,groups,seen,prefs.mode if prefs else 'conservative')
@@ -256,7 +258,7 @@ class Matching:
                     FROM active a JOIN faces f ON f.id=a.id WHERE a.id=:face""",dict(PARAMS,face=face)).fetchone()
                 if not row:
                     raise ValueError("Face unavailable.")
-                return previews.original(self.cat,row["photo_id"]),tuple(row)
+                return tuple(row)
         def render(path):
             with Image.open(path,formats=("JPEG","PNG","WEBP")) as original:
                 image = ImageOps.exif_transpose(original)
@@ -273,6 +275,8 @@ class Matching:
                 crop.save(output,"JPEG",quality=85)
                 return output.getvalue()
 
-        with self.cat.lock:
-            _,(x,y,w,h,photo) = resolve()
-            return previews.cached_preview(self.cat,photo,f":face:{face}:384:v2",render)
+        x,y,w,h,photo = resolve()
+        def validate():
+            if resolve() != (x,y,w,h,photo):
+                raise ValueError("Face changed. Refresh the album.")
+        return previews.cached_preview(self.cat,photo,f":face:{face}:384:v2",render,validate)

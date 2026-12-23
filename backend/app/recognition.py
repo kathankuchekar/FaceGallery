@@ -11,13 +11,14 @@ from .catalogue_storage import backup
 from .clustering import CONFIG, closest, consensus
 from .correction_history import change
 from .people import ACTIVE, GROUPS, PARAMS, minimum
-from .person_management import ID, directory
+from .person_management import ID, PersonEdit, directory
 from .person_profiles import Preferences, profiles, representatives, sample, settings
 
 
 class ReviewRequest(BaseModel):
     model_config = ConfigDict(extra="forbid",strict=True)
-    op: Literal["queue","duplicates","preferences","configure","separate","bulk","analyze","apply"]
+    op: Literal["queue","duplicates","preferences","configure","separate","bulk","analyze","apply",
+                "submit","save_status","dismiss_save","resume_saves"]
     page: int = Field(1,ge=1,le=1000000)
     all: bool = False
     ids: list[ID] = Field(default_factory=list,max_length=24)
@@ -25,6 +26,8 @@ class ReviewRequest(BaseModel):
     decision: Literal["same","different","skip"] | None = None
     settings: Preferences | None = None
     token: str = Field("",max_length=64)
+    edit: PersonEdit | None = None
+    skipped: bool | None = None
 
 
 PENDING = "WITH active AS ("+ACTIVE+"), groups AS ("+GROUPS+""")
@@ -42,8 +45,17 @@ def parameters(db,show=False):
 
 
 def checked(db,ids,target):
-    rows=db.execute(PENDING+" AND c.person_id=:pid AND c.id IN (SELECT value FROM json_each(:ids))",
-                    dict(parameters(db,True),pid=target,ids=json.dumps(ids))).fetchall()
+    # Revalidate just the requested candidates and one active target member.
+    # Avoid grouping every person or fetching biometric vectors for an edit.
+    args=dict(PARAMS,pid=target,ids=json.dumps(ids))
+    target_exists=db.execute("SELECT 1 FROM ("+ACTIVE+""" AND f.person_id=:pid)
+        WHERE person_id=:pid LIMIT 1""",args).fetchone()
+    rows=db.execute("""SELECT c.id AS cid,c.decision,a.eid,a.id
+        FROM match_candidates c CROSS JOIN ("""+ACTIVE+""") a ON a.eid=c.embedding_id
+        JOIN faces f ON f.id=a.id
+        WHERE c.id IN (SELECT value FROM json_each(:ids)) AND c.person_id=:pid
+        AND c.decision IN ('pending','skip') AND f.person_id IS NULL AND f.confirmed=0
+        AND a.person_id IS NULL AND a.state IS NULL""",args).fetchall() if target_exists else []
     if not ids or len(rows)!=len(ids):
         raise ValueError("These suggestions changed. Refresh Review and select again.")
     return rows
@@ -55,6 +67,8 @@ def bulk(db,req):
     label={"same":"Confirm","different":"Reject","skip":"Skip"}[req.decision]
     with change(db,f"{label} {len(req.ids)} suggestions"):
         rows=checked(db,req.ids,req.target)
+        if req.skipped is not None and any((r["decision"]=="skip") != req.skipped for r in rows):
+            raise ValueError("These suggestions changed. Review them again.")
         for r in rows:
             db.execute("UPDATE match_candidates SET decision=?,updated_at=CURRENT_TIMESTAMP WHERE id=?",
                        (req.decision,r["cid"]))
@@ -85,16 +99,17 @@ def queue(db,req,prefs):
         else:
             sets.append([(r,face)])
     cards=[]
-    known={}
+    # Fetch reference portraits for the whole page in one query.
+    targets=sorted({part[0][0]["pid"] for part in sets})
+    subset=ACTIVE+" AND f.person_id IN (SELECT value FROM json_each(:targets))"
+    pool=representatives(db,subset,dict(PARAMS,targets=json.dumps(targets)),[],prefs)
+    known=profiles(pool,prefs)
     for part in sets:
         first,face=part[0]
         pid=first["pid"]
-        if pid not in known:
-            pool=representatives(db,ACTIVE,PARAMS,[],prefs,pid)
-            known[pid]=profiles(pool,prefs).get(pid,[])
-        refs=sorted(known[pid],key=lambda s:float(s.vector@face.vector),reverse=True)
+        refs=sorted(known.get(pid,[]),key=lambda s:float(s.vector@face.vector),reverse=True)
         if not refs:
-            refs=[sample(r) for r in db.execute("SELECT a.*,e.embedding AS vector FROM ("+ACTIVE+""") a
+            refs=[sample(r) for r in db.execute("SELECT a.*,e.embedding AS vector FROM ("+ACTIVE+""" AND f.person_id=:pid) a
                 JOIN face_embeddings e ON a.eid=e.id WHERE a.person_id=:pid LIMIT 3""",dict(PARAMS,pid=pid))]
         cards.append(dict(pid=pid,name=first["name"],refs=[s.face for s in refs[:3]],
             skipped=first["decision"]=="skip",
@@ -213,8 +228,12 @@ def review_action(cat,req):
         prefs=settings(db)
         if req.op=="preferences":
             return dict(upgrade=prefs is None,settings=prefs)
+        if not prefs and req.op=="save_status":
+            return dict(pending=[],failed=[],blocked=False,history=[])
         if not prefs:
             raise ValueError("Back up and upgrade in Library first.")
+        if req.op in ("submit","save_status","dismiss_save","resume_saves"):
+            return cat.review_saves.request(db,req)
         if req.op=="configure":
             if not req.settings:
                 raise ValueError("Missing preferences.")
@@ -223,7 +242,12 @@ def review_action(cat,req):
         if req.op=="queue":
             return queue(db,req,prefs)
         if req.op=="duplicates":
-            return duplicates(db,req,prefs)
+            key = ("duplicates", req.all, req.page)
+            if key not in cat.read_cache:
+                if len(cat.read_cache) >= 16:
+                    cat.read_cache.clear()
+                cat.read_cache[key] = duplicates(db,req,prefs)
+            return cat.read_cache[key]
         if req.op=="separate":
             return separate(db,req.ids)
         if req.op=="bulk":

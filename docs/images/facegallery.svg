@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 236" width="1200" height="236" role="img" aria-labelledby="title">
+  <title id="title">FaceGallery — A photo library organized by the people in it</title>
+  <rect width="1200" height="236" rx="24" fill="#173d32"/>
+  <g fill="none" stroke="#356052" stroke-width="1.5">
+    <circle cx="1012" cy="124" r="270"/><circle cx="1012" cy="124" r="227"/><circle cx="1012" cy="124" r="184"/>
+  </g>
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <text x="56" y="48" fill="#bfdbad" font-size="16" font-weight="600" letter-spacing="4">LOCAL PHOTO LIBRARY   /   WINDOWS</text>
+    <text x="50" y="136" fill="#fff9ec" font-size="88" font-family="Georgia, serif" letter-spacing="-3">FaceGallery</text>
+    <text x="55" y="192" fill="#d9e8de" font-size="26">Find the photos you share with someone.</text>
+  </g>
+  <g transform="rotate(-12 907 120)">
+    <rect x="831" y="29" width="152" height="182" rx="10" fill="#e8d9b4"/>
+    <rect x="842" y="40" width="130" height="134" rx="3" fill="#7daba0"/>
+    <circle cx="884" cy="77" r="20" fill="#ffeaba"/>
+    <path d="M842 145 L887 95 L925 132 L972 86 V174 H842Z" fill="#406e5e"/>
+  </g>
+  <g transform="rotate(9 1025 118)">
+    <rect x="940" y="23" width="170" height="193" rx="10" fill="#fff9ec"/>
+    <rect x="951" y="34" width="148" height="146" rx="4" fill="#e8b967"/>
+    <path d="M965 180 C968 144 990 134 1025 134 S1084 146 1086 180" fill="#225143"/>
+    <ellipse cx="1025" cy="97" rx="37" ry="43" fill="#fff1d3"/>
+    <path d="M988 99 Q976 46 1024 49 Q1073 48 1062 101 Q1045 93 1033 72 Q1014 96 988 99" fill="#203d33"/>
+    <path d="M972 86 V56 H1002 M1048 56 H1078 V86 M1078 121 V151 H1048 M1002 151 H972 V121" stroke="#fff" fill="none" stroke-width="4" stroke-linecap="round"/>
+    <g fill="#225143"><circle cx="1012" cy="104" r="3"/><circle cx="1038" cy="104" r="3"/></g>
+    <path d="M1017 118 Q1025 126 1033 118" fill="none" stroke="#225143" stroke-width="3" stroke-linecap="round"/>
+  </g>
+</svg>

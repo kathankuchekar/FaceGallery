@@ -106,28 +106,45 @@ def thumbnail(cat, photo_id):
     return cached_preview(cat, photo_id, "", render)
 
 
-def cached_preview(cat, photo_id, suffix, renderer):
+def cached_preview(cat, photo_id, suffix, renderer, validate=None):
+    # Striped locks coalesce duplicate requests without an unbounded lock map.
+    with cat.preview_keys[hash((photo_id, suffix)) % len(cat.preview_keys)], cat.preview_slots:
+        return _preview(cat, photo_id, suffix, renderer, validate)
+
+
+def _preview(cat, photo_id, suffix, renderer, validate):
     with cat.lock:
+        generation = cat.preview_generation
+        layout = cat.layout
+        if validate:
+            validate()
         file = original(cat, photo_id)
         key = file["revision"] + suffix
         with cache_db(cat) as db:
-            hit = db.execute("SELECT jpeg FROM previews WHERE key=?", (key,)).fetchone()
-            if hit:
-                jpeg = hit[0]
+            hit = db.execute("SELECT jpeg,used FROM previews WHERE key=?", (key,)).fetchone()
+            if hit and (hit[1] or 0) < time.time_ns() - 60_000_000_000:
                 db.execute("UPDATE previews SET used=? WHERE key=?", (time.time_ns(), key))
-            else:
-                jpeg = renderer(file["path"])
-                if original(cat, photo_id) != file:
-                    raise ValueError("Photo changed. Rescan the folder.")
-                if free_bytes(cat.layout.cache) < MIN_FREE + len(jpeg):
+    if hit:
+        jpeg = hit[0]
+    else:
+        jpeg = renderer(file["path"])
+        with cat.lock:
+            if cat.layout != layout or original(cat, photo_id) != file:
+                raise ValueError("Photo or storage changed. Refresh the gallery.")
+            if validate:
+                validate()
+            if generation == cat.preview_generation:
+                if free_bytes(layout.cache) < MIN_FREE + len(jpeg):
                     raise ValueError("Insufficient cache space. Free space and retry.")
-                db.execute("INSERT INTO previews VALUES(?,?,?)", (key, jpeg, time.time_ns()))
-                trim(db, limit(cat) * MIB)
+                with cache_db(cat) as db:
+                    db.execute("INSERT INTO previews VALUES(?,?,?)", (key, jpeg, time.time_ns()))
+                    trim(db, limit(cat) * MIB)
     return "data:image/jpeg;base64," + base64.b64encode(jpeg).decode("ascii")
 
 
 def clear(cat):
     with cat.lock, cache_db(cat) as db:
+        cat.preview_generation += 1
         db.execute("DELETE FROM previews")
     return {"message": "Preview cache cleared."}
 

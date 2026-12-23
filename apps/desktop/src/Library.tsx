@@ -7,6 +7,7 @@ import { Dialog, DropdownMenu } from "radix-ui";
 import { Button } from "@/components/ui/button";
 import { bytes, request, type Photo } from "./Catalogue";
 
+import { loadPreview } from "./previewQueue";
 import { useGridZoom, ZoomControls } from "./ZoomControls";
 
 let upgradeOffered = false;
@@ -18,7 +19,7 @@ function photoPage(page: number, person?: AlbumFilter) {
   return {
     queryKey: ["catalogue", "photos", person, page],
     queryFn: () => request<{items: Photo[]; total: number; needs_upgrade: boolean; schema: number}>(person ? {kind:"manage",payload:{op:"album",...person,page}} : {kind:"photos",page}),
-    refetchInterval: 5000,
+    refetchInterval: 30000,
   };
 }
 
@@ -27,7 +28,7 @@ function Tile({photo, announce, inspect}: {photo: Photo; announce: (text: string
   const enabled = Boolean(photo.available) && photo.status === "indexed";
   const preview = useQuery({
     queryKey: ["catalogue","preview",photo.id,photo.revision,photo.size],
-    queryFn: () => request<string>({kind:"thumbnail",id:photo.id}),
+    queryFn: ({signal}) => loadPreview("thumbnail", photo.id, signal),
     enabled, retry: false, staleTime: 30000, gcTime: 30000,
   });
   async function perform(operation: keyof typeof commands) {

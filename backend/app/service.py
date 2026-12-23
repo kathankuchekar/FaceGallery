@@ -40,7 +40,7 @@ def create_app(token: str, catalogue=None) -> FastAPI:
 
     @app.get("/health")
     def health():
-        return {"status": "ready", "version": "0.1.0"}
+        return {"status": "ready", "version": "0.2.3"}
 
     return app
 

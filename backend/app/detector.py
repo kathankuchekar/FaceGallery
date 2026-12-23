@@ -14,10 +14,17 @@ RETRY = {"version": 1, "edges": [640, 320], "quarter_turns_ccw": [0, 2, 1, 3],
          "upright_margin": 0.03}
 
 
-def verify(path, manifest=MANIFEST):
+def verify(path, manifest=MANIFEST, *, load=False):
     if path.is_file() and path.stat().st_size == manifest["bytes"]:
         with path.open("rb") as stream:
-            if hashlib.file_digest(stream, "sha256").hexdigest() == manifest["sha256"]:
+            if load:
+                # Windows OpenCV can fail to open Unicode paths. Pass the exact
+                # verified bytes to its in-memory ONNX loader instead.
+                import numpy as np
+                data = stream.read(manifest["bytes"] + 1)
+                if hashlib.sha256(data).hexdigest() == manifest["sha256"]:
+                    return np.frombuffer(data, dtype=np.uint8)
+            elif hashlib.file_digest(stream, "sha256").hexdigest() == manifest["sha256"]:
                 return
     raise ValueError(f"{manifest['name']} model missing or damaged. Run scripts/verify_models.py --download.")
 
@@ -99,11 +106,11 @@ def unrotate(faces, turns, width, height):
 
 class Detector:
     def __init__(self):
-        verify(MODEL)
+        weights = verify(MODEL, load=True)
         import cv2
         p = MANIFEST["parameters"]
         self.engine = cv2.FaceDetectorYN.create(
-            str(MODEL), "", (320, 320), p["score"], p["nms"], p["top_k"],
+            "onnx", weights, [], (320, 320), p["score"], p["nms"], p["top_k"],
             cv2.dnn.DNN_BACKEND_OPENCV, cv2.dnn.DNN_TARGET_CPU)
 
     def _pass(self, image, original):

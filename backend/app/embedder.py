@@ -43,9 +43,9 @@ def detection_row(face, shape):
 
 class Embedder:
     def __init__(self):
-        verify(MODEL, MANIFEST)
+        weights = verify(MODEL, MANIFEST, load=True)
         import cv2
-        self.engine = cv2.FaceRecognizerSF.create(str(MODEL), "",
+        self.engine = cv2.FaceRecognizerSF.create("onnx", weights, [],
             cv2.dnn.DNN_BACKEND_OPENCV, cv2.dnn.DNN_TARGET_CPU)
 
     def align(self, image, face):

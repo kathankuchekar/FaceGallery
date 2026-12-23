@@ -39,5 +39,7 @@ export function Appearance() {
       <Button variant="outline" disabled={disabled} onClick={() => changeAppearance(defaults)}>Reset defaults</Button>
       <small role="status">{status==="saving" ? "Saving…" : status==="loaded" ? "Changes saved automatically" : ""}</small>
     </div>
+    <h2>About FaceGallery</h2>
+    <small>Version 0.2.3 · CPU recognition with YuNet 2023mar and SFace 2021dec. Photos and face data stay on this computer.</small>
   </section>;
 }

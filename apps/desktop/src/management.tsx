@@ -4,6 +4,7 @@ import { Dialog } from "radix-ui";
 import { UserRound, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCardAnchor, useGridZoom, ZoomControls } from "./ZoomControls";
+import { loadPreview } from "./previewQueue";
 import { request } from "./Catalogue";
 
 export type Group = { id:number; name:string; named:number; count:number; confirmed:number; cover:number; custom:number };
@@ -20,7 +21,7 @@ export function useRecord<T>(payload:Record<string,unknown>,enabled=true) {
 
 export function Portrait({id}:{id:number}) {
   const preview=useQuery({queryKey:["catalogue","face",id],
-    queryFn:()=>request<string>({kind:"face_preview",id}),retry:false,gcTime:15000,staleTime:30000});
+    queryFn:({signal})=>loadPreview("face_preview",id,signal),retry:false,gcTime:15000,staleTime:30000});
   return preview.data ? <img src={preview.data} alt="Face preview"/> :
     <span className="fallback" title={preview.error ? "Preview unavailable" : "Loading"}><UserRound/></span>;
 }
@@ -37,17 +38,16 @@ export function Pages({page,total,size,go}:{page:number;total:number;size:number
 const titles = {rename:"Rename person",merge:"Merge people",split:"Create new person",move:"Move to person",
   remove:"Remove from person",ignore:"Ignore faces",restore:"Restore to unassigned",cover:"Set cover face",undo:"Undo last change"};
 
-export function Editor({edit,groups,save,close,busy,error}:{edit:Change;groups:Group[];
+export function Editor({edit,groups,save,close,busy,error,summary}:{edit:Change;groups:Group[];summary?:Summary;
   save:(edit:Change)=>void;close:()=>void;busy:boolean;error:string}) {
   const {op,people=[],faces=[]}=edit;
   const [target,setTarget]=useState(edit.target ?? (op==="merge"?people[0]:undefined));
   const [name,setName]=useState(edit.name ?? groups.find(g=>g.id===target && g.named)?.name ?? "");
   const [search,setSearch]=useState("");
-  const summary=useRecord<Summary>({op:"summary",people},op==="merge");
   const naming=op==="rename" || op==="split" || op==="merge";
   const others=groups.filter(g=>op==="merge" ? people.includes(g.id) :
     !people.includes(g.id) && (g.name+" #"+g.id).toLocaleLowerCase().includes(search.toLocaleLowerCase()));
-  const allowed=!busy && (op!=="move" || others.some(g=>g.id===target)) && (op!=="merge" || !!summary.data);
+  const allowed=!busy && (op!=="move" || others.some(g=>g.id===target)) && (op!=="merge" || !!summary);
   const duplicate=name.trim() && groups.some(g=>g.named && g.id!==target &&
     g.name.toLocaleLowerCase()===name.trim().toLocaleLowerCase());
   return <Dialog.Root open onOpenChange={open=>{if(!open && !busy)close();}}>
@@ -60,10 +60,10 @@ export function Editor({edit,groups,save,close,busy,error}:{edit:Change;groups:G
           op==="rename" ? "Names need not be unique. Clear the name to return to the default label." :
           op==="undo" ? "Reverse the latest saved correction?" :
           `${faces.length} selected · Original photos stay unchanged.`}</Dialog.Description>
-        {op==="merge" && (summary.data ? <div className="merge-summary">
-          {summary.data.photos} distinct photos · {summary.data.faces} faces
-          {summary.data.shared>0 && <p role="alert">{summary.data.shared} shared photos. Check that these are the same person.</p>}
-        </div> : summary.error ? <p role="alert">{String(summary.error)}</p> : "Checking shared photos…")}
+        {op==="merge" && summary && <div className="merge-summary">
+          {summary.photos} distinct photos · {summary.faces} faces
+          {summary.shared>0 && <p role="alert">{summary.shared} shared {summary.shared===1?"photo":"photos"}. Check that these are the same person.</p>}
+        </div>}
         {op==="move" && <input aria-label="Search destination" placeholder="Search people by name or #ID" value={search}
           onChange={e=>setSearch(e.target.value)}/>}
         {(op==="merge" || op==="move") && <div className="destinations">

@@ -63,6 +63,10 @@ class Catalogue:
     def __init__(self, install, config):
         self.install, self.config = install, config
         self.lock = threading.RLock()
+        self.preview_slots = threading.BoundedSemaphore(2)
+        self.preview_keys = [threading.Lock() for _ in range(64)]
+        self.preview_generation = 0
+        self.read_cache = {}
         self.stopping = threading.Event()
         self.owner = FileLock(str(config / "catalogue.lock"), timeout=0)
         self.owner.acquire()
@@ -80,6 +84,8 @@ class Catalogue:
                     db.execute("INSERT INTO app_metadata VALUES ('catalogue_id',?)", (self.catalogue_id,))
                 elif version not in (1, 2, 3, 4, 5, 6, 7):
                     raise ValueError("Unsupported catalogue version")
+                # Order the virtual grid directly from an index, including deep pages.
+                db.execute("CREATE INDEX IF NOT EXISTS photos_gallery ON photos(name COLLATE NOCASE,id)")
                 identity_row = db.execute("SELECT value FROM app_metadata WHERE key='catalogue_id'").fetchone()
                 if not identity_row or identity_row[0] != self.catalogue_id:
                     raise ValueError("Unexpected catalogue identity")
@@ -96,12 +102,15 @@ class Catalogue:
             from .indexing import Indexer
             self.indexer = Indexer(self)
             self.workers = ThreadPoolExecutor(1, thread_name_prefix="catalogue")
+            from .review_saves import ReviewSaves
+            self.review_saves = ReviewSaves(self)
         except BaseException:
             self.owner.release()
             raise
 
     def close(self):
         self.stopping.set()
+        self.review_saves.close()
         self.indexer.close()
         self.detection.worker.shutdown(wait=True, cancel_futures=True)
         self.workers.shutdown(wait=True)
@@ -114,7 +123,11 @@ class Catalogue:
             with closing(sqlite3.connect(uri + ("?mode=rwc" if initialize else "?mode=rw"), uri=True)) as db, db:
                 db.row_factory = sqlite3.Row
                 db.execute("PRAGMA foreign_keys=ON")
-                yield db
+                try:
+                    yield db
+                finally:
+                    if db.total_changes:
+                        self.read_cache.clear()
 
     def recover_migration(self):
         from .storage import write_json
@@ -323,7 +336,12 @@ class Catalogue:
                 visible += """ AND p.id IN (SELECT photo_id FROM (""" + ACTIVE + """)
                     WHERE person_id IN (SELECT value FROM json_each(:ids))
                     GROUP BY photo_id HAVING count(DISTINCT person_id)>=:needed)"""
-            total = db.execute("SELECT count(*) " + visible,params).fetchone()[0]
+            if person is None and not people:
+                if "total" not in self.read_cache:
+                    self.read_cache["total"] = db.execute("SELECT count(*) " + visible,params).fetchone()[0]
+                total = self.read_cache["total"]
+            else:
+                total = db.execute("SELECT count(*) " + visible,params).fetchone()[0]
             rows = db.execute(f"""SELECT id,name,size,mtime_ns,CAST(mtime_ns AS TEXT) AS revision,width,height,format,status,
                 {count} AS face_count,
                 EXISTS(SELECT 1 FROM photo_sources m JOIN source_folders s ON s.id=m.source_id

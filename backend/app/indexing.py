@@ -85,6 +85,7 @@ class Indexer:
         self.last = 0
         self.started = {}
         self.match_due = set()
+        self.cpu_mode = None
         self.stats_until = 0
         self.idle_since = time.monotonic()
 
@@ -264,6 +265,13 @@ class Indexer:
         r=next((r for r in ready if r["id"]>self.last),ready[0])
         self.last=r["id"]
         self.selected=r["job"]
+        if prefs.mode != self.cpu_mode:
+            # Configure OpenCV on the serial vision worker between inference jobs.
+            def threads():
+                import cv2
+                cv2.setNumThreads({"Eco":1,"Balanced":3,"Performance":6}[prefs.mode])
+            self.cat.detection.worker.submit(threads).result()
+            self.cpu_mode = prefs.mode
         self.process(r)
         return {"Eco":.6,"Balanced":.07,"Performance":.001}[prefs.mode]
 

@@ -30,7 +30,7 @@ def choose(install: Path, config: Path, default: Path):
                         parent=root):
                     return None
 
-        root.title("Face Photo Manager — Storage setup")
+        root.title("FaceGallery — Storage setup")
         frame = ttk.Frame(root, padding=18)
         frame.grid(sticky="nsew")
         frame.columnconfigure(0, weight=1)

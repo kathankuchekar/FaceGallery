@@ -1,6 +1,6 @@
 [package]
 name = "desktop"
-version = "0.1.0"
+version = "0.2.3"
 description = "Local-first photo library desktop shell"
 edition = "2024"
 
@@ -12,6 +12,9 @@ edition = "2024"
 # This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
 name = "desktop_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
+
+[features]
+packaged = []
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }

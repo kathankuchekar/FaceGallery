@@ -2,7 +2,7 @@ use reqwest::blocking::Client;
 use serde::{Deserialize, Serialize};
 use std::{
     io::{BufRead, BufReader, Write},
-    path::{Path, PathBuf},
+    path::PathBuf,
     process::{Child, Command, Stdio},
     sync::mpsc,
     thread,
@@ -19,8 +19,30 @@ pub struct Layout {
     pub scratch: PathBuf,
 }
 
+#[cfg(feature = "packaged")]
 pub fn python(module: &str) -> Result<Command, String> {
-    let backend = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../backend");
+    let exe = std::env::current_exe().map_err(|_| "Installation unavailable")?;
+    let base = exe
+        .parent()
+        .ok_or("Missing installation directory")?
+        .join("Backend");
+    let program = base.join("FaceGallery-Backend.exe");
+    if !program.is_file() {
+        return Err("Backend missing. Repair the FaceGallery installation.".into());
+    }
+    let mut cmd = Command::new(program);
+    cmd.arg(module).current_dir(base);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x08000000);
+    }
+    Ok(cmd)
+}
+
+#[cfg(not(feature = "packaged"))]
+pub fn python(module: &str) -> Result<Command, String> {
+    let backend = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../backend");
     let interpreter = backend.join(if cfg!(windows) {
         ".venv/Scripts/python.exe"
     } else {
@@ -160,7 +182,7 @@ mod tests {
 impl Drop for Service {
     fn drop(&mut self) {
         self.child.stdin.take();
-        for _ in 0..20 {
+        for _ in 0..80 {
             if matches!(self.child.try_wait(), Ok(Some(_))) {
                 return;
             }
@@ -191,6 +213,7 @@ impl Service {
             );
         }
         let child = command
+            .env("OPENBLAS_NUM_THREADS", "1")
             .env("TEMP", &layout.scratch)
             .env("TMP", &layout.scratch)
             .env("TMPDIR", &layout.scratch)
@@ -222,7 +245,7 @@ impl Service {
             let _ = tx.send(line.trim().parse::<u16>());
         });
         service.port = rx
-            .recv_timeout(Duration::from_secs(15))
+            .recv_timeout(Duration::from_secs(40))
             .map_err(|_| "Service startup timed out")?
             .map_err(|_| "Service failed to start. Check backend dependencies.")?;
         Ok(service)
@@ -246,9 +269,16 @@ impl Service {
     ) -> Result<serde_json::Value, String> {
         let mut req = self
             .client
-            .request(method, format!("http://127.0.0.1:{}{}", self.port, route))
+            .request(
+                method.clone(),
+                format!("http://127.0.0.1:{}{}", self.port, route),
+            )
             .bearer_auth(&self.token)
-            .timeout(Duration::from_secs(3600));
+            .timeout(Duration::from_secs(if method == reqwest::Method::GET {
+                60
+            } else {
+                3600
+            }));
         if let Some(payload) = body {
             req = req.json(&payload);
         }

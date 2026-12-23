@@ -18,7 +18,7 @@ Use **Indexing** to see checked files, new or changed files, queued work, comple
 
 The defaults are automatic recognition, check on launch, monitor changes, resume interrupted work, and Balanced mode. Pausing on battery power is optional. Eco adds a longer break between attempts. Performance minimizes the break. All modes share one vision worker. No fixed CPU percentage is promised.
 
-Closing normally stops processing. Tray mode keeps it running with an Open and Quit menu. Start with Windows is a separate opt-in setting. It registers the current executable under the current user's Windows Run key with a one-minute delay after launch. It is disabled for disposable test homes and debug builds. Disable it before moving the executable. The current development release still requires the repository and backend environment.
+Closing normally stops processing. Tray mode keeps it running with an Open and Quit menu. Start with Windows is a separate opt-in setting. It registers the current executable under the current user's Windows Run key with a one-minute delay after launch. It is disabled for disposable test homes and debug builds. Disable it before moving the executable. Source builds require the repository and backend environment. The packaged application includes the backend.
 
 ## Implementation
 

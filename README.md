@@ -1,170 +1,161 @@
-# FaceGallery · Face Photo Manager
+![FaceGallery. A local Windows photo library organized by the people in it.](docs/images/facegallery.svg)
 
-This repository contains the Windows desktop app, its local recognition service and the development tools. The app appears as **Face Photo Manager** in Windows. Model weights are downloaded separately. Keep personal catalogues and photos outside the repository.
+<p align="center">
+  <strong><a href="https://github.com/kathankuchekar/FaceGallery/releases/download/v0.2.3/FaceGallery_0.2.3_x64-setup.exe">Download for Windows x64</a></strong>
+  &nbsp; · &nbsp; <a href="https://github.com/kathankuchekar/FaceGallery/releases/tag/v0.2.3">v0.2.3 prerelease</a>
+  &nbsp; · &nbsp; <a href="#install-on-windows">Install</a>
+  &nbsp; · &nbsp; <a href="#a-trip-in-16-photos">Photo tour</a>
+  &nbsp; · &nbsp; <a href="#build-from-source">Build from source</a>
+</p>
 
-Face Photo Manager is a local-first desktop project for organizing photos by person. It indexes JPEG, PNG and WebP metadata from selected folders into a single SQLite catalogue. Library displays a scrolling thumbnail grid with filenames, dimensions, sizes and availability. People groups compatible saved faces across every registered source.
+**FaceGallery** groups photos of the same person across folders and drives on your PC. Choose two people to find pictures of them together, or open one album to see every matching photo. The originals stay where you put them.
 
-## Appearance and navigation
+![FaceGallery Library showing a trip with four friends in a mixed grid of travel photos.](docs/images/library.png)
 
-Open **Settings · Appearance** to choose Light (default), Dark or System. System follows changes to the Windows color scheme. Photo size applies to Library and albums. Portrait size applies to People and face management. Each setting is saved in the catalogue and follows a verified data move.
+| Local by design | One library | You decide |
+| --- | --- | --- |
+| Face detection and matching run on your CPU. No account or cloud upload. | Add multiple folders, including nested ones. A shared path appears once in Library. | Name groups, check uncertain matches, merge or split albums and undo edits. |
 
-Hold **Ctrl** and scroll, or press **Ctrl +** or **Ctrl −** in a grid to adjust thumbnail size from 50% to 200%. Click the percentage or press **Ctrl 0** to reset the active grid. Ordinary scrolling leaves zoom unchanged. The People page displays up to 48 groups at a time. Larger face previews regenerate on demand from available originals without repeating face detection or matching.
+## Install on Windows
 
-A new or current catalogue opens without an upgrade prompt. For older catalogues, choose **Update library** to back up and update, or **Later** to defer. The button remains in Library and the dialog can appear again on the next launch until the upgrade succeeds.
+**Windows 11 x64** · JPEG, PNG and WebP · No separate Python, Node.js or GPU setup
 
-## Automatic indexing
+1. **[Download the installer](https://github.com/kathankuchekar/FaceGallery/releases/download/v0.2.3/FaceGallery_0.2.3_x64-setup.exe)** from [Releases](https://github.com/kathankuchekar/FaceGallery/releases/tag/v0.2.3). Choose the file ending in `x64-setup.exe`. The source archives are for developers.
+2. **Run setup.** Choose a writable program folder. Setup includes the local service, both face models and an offline WebView2 installer.
+3. **Open FaceGallery** from its shortcut. On first launch, check the proposed storage locations. You can put data and cache on another drive. Keep them outside your photo folders and the installation folder.
+4. **Select Source Folders → Add Folder.** Choose a parent directory to include its subfolders. Watch **Indexing** for progress, then open **People**. You can browse while processing continues.
 
-Automatic indexing is enabled on fresh catalogues. Adding a folder now discovers photos, detects faces and updates People automatically. Watch **Indexing** for progress and use **Settings · Indexing** to change startup, monitoring, performance and tray behavior. Windows sign-in launch and tray mode are off by default.
+> [!IMPORTANT]
+> This preview is unsigned. Windows may warn about an unknown publisher. Only run a copy you trust. Testing on a clean Windows machine is still pending.
 
-See [automatic processing and recovery](docs/indexing.md) for job controls, low-space behavior and testing.
+<details>
+<summary><strong>Verify the download in PowerShell</strong></summary>
 
-## Smarter review
-
-Open **Review** to confirm similar appearances together or check possible duplicates. In **Settings · Recognition**, analyze pending matches before deciding whether to apply them. Automatic resolution of pending suggestions is off by default. See [recognition settings and safeguards](docs/recognition.md).
-
-## Use the catalogue
-
-1. Open **Source Folders → Add Folder** and select a directory. The app queues a recursive scan of this source. **Indexing** shows the latest scan per source and the count of new or changed files.
-2. Open **Library** and scroll to load more results. To check overlap, add a subdirectory of the first source. Shared photos appear once. **Rescan Folder** refreshes metadata. An incomplete scan preserves earlier entries, and a missing original can remain visible as unavailable.
-3. **Remove from Catalogue** asks for confirmation and detaches the source. Files stay on disk. Photos with another registered source stay visible, and historical photo and face IDs are retained.
-4. In **Settings · Storage**, select **Back up catalogue** to save a verified SQLite snapshot under the selected data directory's `backups` folder. Use **Move all application storage** for the recommended folder or **Choose another folder** to select a parent. Confirm, quit completely and reopen. See [storage migration and cleanup](docs/storage.md).
-
-The current catalogue records metadata without copying originals. Scans skip linked directories, application storage, and unsupported formats. Interrupted work resumes by default. A paused job waits for you to resume it.
-
-## Detect faces and save embeddings
-
-Use **Library → … → Detect Faces** on one photo. For a v1 through v5 catalogue, review the **Update library** prompt. Older app versions require the previous database backup. Version 2 can still detect faces without upgrading.
-
-New detections on version 3 or later automatically save SFace embeddings locally. For existing detections, open **View Faces → Generate missing**. Choose a face and **Align preview** to inspect the upright crop. See [embedding storage, privacy and tests](docs/face-embeddings.md). Manual controls remain available alongside automatic processing.
-
-## Find people across folders
-
-Open **People → Find People** after generating embeddings. The default **Minimum photos per person** is three distinct photographs. Press Enter after editing the minimum. **Show infrequent people** temporarily reveals smaller groups. Named and manually confirmed people remain visible below the minimum. Select a group to see its photos. A photo with two people appears once in each album. **Review** lets you confirm, reject or skip uncertain suggestions. See [matching behavior](docs/facial-matching.md) and [evaluation results](docs/evaluation.md).
-
-Use **Manage Faces** inside an album to move, split, remove or ignore individual faces. Select multiple people to see photos of everyone together, any of them, or preview a merge. See [editing, undo and redetection](docs/people-management.md).
-
-New sources are processed in the background by default. Find People remains available to match pending embeddings. Viewing saved groups does not rerun the models.
-
-**View Faces (N)** reads the saved result, including zero, after restart or cache clearing. Toggle landmarks, boxes and confidence or select a face to highlight it. Only **Detect Faces Again** forces another run for an unchanged photo. The original must be available for the inspection preview. Detection runs on your CPU and does not identify people or scan the library for matches. See [detection and evaluation notes](docs/face-detection.md).
-
-## Browse and copy photos on Windows
-
-Double-click a thumbnail or use its **… → Open Original Photo** menu item to launch the default image app. **Show in File Explorer** selects the original. **Copy Image File** replaces the clipboard with a Windows file list. Navigate to a destination in Explorer and press Ctrl+V to create a copy. The source must remain available until paste completes.
-
-In **Settings · Storage**, set the preview budget in MiB (default 512), clear generated previews, or choose another cache parent. The budget applies to JPEG payloads; SQLite metadata and filesystem overhead also use space. The app evicts least recently used previews first. The unified move copies the preview cache alongside data, scratch and WebView2. Advanced storage settings can move one category independently. Previews regenerate on demand with EXIF orientation applied and a maximum edge of 384 pixels.
-
-Read [the project brief](context.md) for the architecture, [the repository instructions](AGENTS.md) for milestone boundaries, and [the progress log](docs/progress.md) for completed checks.
-
-## Run the desktop shell
-
-From the repository root in Windows PowerShell, create the development environment on the checkout drive. Python 3.11 must include Tk for the native storage picker. When disk space is tight, use the session cache settings below before installing dependencies.
+Save the [checksum file](https://github.com/kathankuchekar/FaceGallery/releases/download/v0.2.3/FaceGallery_0.2.3_x64-setup.exe.sha256) beside the installer. Open PowerShell in that folder and run the following commands.
 
 ```powershell
-python -m venv backend/.venv
+$file = 'FaceGallery_0.2.3_x64-setup.exe'
+$expected = ((Get-Content "$file.sha256" -Raw) -split '\s+')[0]
+(Get-FileHash $file -Algorithm SHA256).Hash -eq $expected
+```
+
+Expect `True`. If it returns `False`, stop and download both files again. The checksum verifies the file contents. It cannot establish the publisher's identity.
+
+</details>
+
+<details>
+<summary><strong>Upgrade an existing installation</strong></summary>
+
+Wait for pending changes to finish. Use **Settings · Storage → Back up catalogue**, then quit FaceGallery, including the tray icon. Install into the existing program folder and leave application storage in place.
+
+Version 0.2.3 reuses the 0.2.2 catalogue, group IDs, names, embeddings and corrections. Older catalogues may offer **Update library**, which verifies a backup before upgrading. If a storage drive is missing, reconnect it before continuing. See [storage and recovery](docs/storage.md).
+
+</details>
+
+## A trip in 16 photos
+
+These screenshots use 16 generated travel portraits of four fictional friends. FaceGallery processed the photos in an isolated catalogue. It created the groups automatically. We supplied the names.
+
+### 1. See what the detector found
+
+Open a photo's **… → View Faces** menu. The box marks the face. Five landmarks locate the eyes, nose and corners of the mouth. **Align preview** shows the upright crop used for matching.
+
+![The inspection window displays a face box, five landmarks and the aligned face preview.](docs/images/detection.png)
+
+### 2. Browse the groups
+
+FaceGallery grouped four photos each for Maya, Leo and Nina. It linked two to Kai and left two for review. The default minimum is three distinct photos. Naming Kai made his smaller group visible. Use **Show infrequent people** to find other small groups.
+
+![People in light mode with four named groups and distinct photo counts.](docs/images/people.png)
+
+### 3. Check the uncertain photos
+
+In **Review**, compare each suggestion with the known appearances. Select only the faces you recognize, then choose **Confirm selected**. You can reject a suggestion, skip it or move a face to another group. Review decisions, renames and confirmed merges save in order while you keep working.
+
+![Review shows the two suggestions for Kai alongside the photos already in his group.](docs/images/review.png)
+
+### 4. See the result
+
+After we confirmed **Flowers** and **Old Town**, Kai's album grew from two photos to four. Both photos now appear alongside **Rooftops** and **Beach**.
+
+![Kai's album with all four photos after review.](docs/images/album.png)
+
+For group photos, select people and choose **All together** for photos containing everyone or **Any selected** for photos containing at least one of them. Each album links to the original file.
+
+<details>
+<summary><strong>See all four groups after review</strong></summary>
+
+![The People grid now shows four photos for each of Maya, Leo, Nina and Kai.](docs/images/people-after.png)
+
+</details>
+
+<details>
+<summary><strong>Appearance, zoom and Windows shortcuts</strong></summary>
+
+| Action | Control |
+| --- | --- |
+| Choose Light, Dark or System | Settings · Appearance |
+| Resize photo or People cards | Ctrl + scroll, Ctrl + plus or Ctrl + minus |
+| Reset the current grid | Ctrl + 0 |
+| Open an original in its default app | Double-click a thumbnail |
+| Locate or copy the original | **… → Show in File Explorer** or **Copy Image File**, then paste in Explorer |
+
+</details>
+
+## How matching works
+
+```mermaid
+flowchart LR
+    F["Selected folders"] --> S["New or changed photos"]
+    S --> D["YuNet detects faces"]
+    D --> E["SFace encodes each aligned face"]
+    E --> M{"Compare with saved groups"}
+    M -->|Strong match| P["Person album"]
+    M -->|Uncertain| R["Review"]
+    R -->|Confirm| P
+    M -->|New faces| G["Cluster similar faces"]
+    G --> P
+```
+
+FaceGallery stores a 128-number representation of each face in SQLite. It compares compatible vectors with cosine similarity and clusters new faces in batches. Reopening an album reads saved matches. Adding another folder reuses results for unchanged photos, including photos with zero detected faces.
+
+- **Privacy.** Originals stay read-only. The catalogue and its backups contain sensitive face data. They rely on your operating system's account and disk protections. FaceGallery adds no database encryption.
+- **Storage.** Clearing previews preserves names, embeddings and corrections. **Settings · Storage** can move data, cache, scratch space and the WebView2 profile. Back up your original photos separately.
+- **Accuracy.** Small faces, poor lighting, unusual angles and similar-looking people can cause missed or incorrect matches. Review shared photos before merging groups. [Read the evaluation](docs/evaluation.md).
+
+## Performance
+
+An index for ordered gallery reads reduced the median time to fetch the first 50 records from **137.21 ms to 0.95 ms**. Deeper pages still take longer.
+
+![Median backend gallery query times before and after indexing. Page 1 fell from 137.21 to 0.95 ms, page 500 from 149.72 to 13.50 ms and page 1000 from 158.06 to 21.89 ms.](docs/images/queries.svg)
+
+*Windows 11 x64, Intel Core Ultra 5 125H, 50,000 synthetic records. This compares Milestone 9.3 with 0.2.0. Timings exclude rendering and recognition.* [Benchmark methods and tradeoffs](docs/performance.md)
+
+## Build from source
+
+The desktop uses **React, TypeScript and Tauri 2**. A Rust process starts the packaged **Python 3.11** service and authenticates requests over loopback. FastAPI, OpenCV DNN, NumPy, scikit-learn and SQLite handle indexing and matching.
+
+For development on Windows, install the Rust MSVC toolchain, C++ Build Tools, Windows SDK, WebView2, Node.js with npm and Python 3.11 with Tk. From a PowerShell session with repository access, run the following commands. The isolated development profile keeps test data separate from your installed catalogue.
+
+```powershell
+git clone https://github.com/kathankuchekar/FaceGallery.git
+Set-Location FaceGallery
+py -3.11 -m venv backend/.venv
 backend/.venv/Scripts/python.exe -m pip install -r backend/requirements.lock
 backend/.venv/Scripts/python.exe scripts/verify_models.py --download
-Set-Location apps/desktop
-npm.cmd ci
-npm.cmd run tauri -- dev
+$env:FPM_DEV_HOME = Join-Path (Get-Location) '.cache/dev-home'
+npm.cmd --prefix apps/desktop ci
+npm.cmd --prefix apps/desktop run tauri -- dev
 ```
 
-The first-run dialog recommends the writable checkout’s Git-ignored `local-data` directory and shows the data and cache paths and free space. Browse to separate parent locations if desired, then confirm. The app creates its WebView2 profile and scratch directories beside the image cache. The tiny bootstrap pointer lives in the application's per-user config directory. Reconnect an unavailable drive and choose Retry. Cancel exits setup. For an isolated test, set `$env:FPM_DEV_HOME = Join-Path (Get-Location) '.cache/m2-demo'` **from the repository root** before launch.
+## Documentation
 
-The Vite development server uses `127.0.0.1:1420`. Python binds a separate OS-assigned loopback port. The sidebar should report **Local service ready · v0.1.0**. Close and relaunch to check that the same storage is reused. The development executable requires the checkout and its Python environment, including when built in release mode.
-
-To build the Windows executable without creating an installer, run the following from `apps/desktop`:
-
-```powershell
-npm.cmd run tauri -- build --no-bundle
-.\src-tauri\target\release\desktop.exe
-```
-
-If the system drive is short on space, place session caches under the checkout before running the commands above. Run this block from the repository root. Let the first-run picker control the WebView2 profile. If a previous development shell exported `WEBVIEW2_USER_DATA_FOLDER`, unset that session override before launch.
-
-```powershell
-$cacheDir = (New-Item -ItemType Directory -Force .cache).FullName
-$env:TEMP = (New-Item -ItemType Directory -Force (Join-Path $cacheDir temp)).FullName
-$env:TMP = $env:TEMP
-$env:npm_config_cache = Join-Path $cacheDir npm
-$env:PIP_CACHE_DIR = Join-Path $cacheDir pip
-$env:CARGO_BUILD_JOBS = '1'
-```
-
-To run the backend and native supervision tests from the repository root, use:
-
-```powershell
-backend/.venv/Scripts/python.exe -m pytest backend/tests
-cargo test --locked --release --manifest-path apps/desktop/src-tauri/Cargo.toml
-```
-
-To start just the health service and probe it with a private test session, run `backend/.venv/Scripts/python.exe scripts/dev-backend.py`. Press Enter to stop it. Desktop launches manage their own separate session.
-
-**Development storage audit (December 11, 2026).** The checkout and Python 3.11 interpreter are on D:. Milestone 2 uses `backend/.venv` on the checkout drive. Both `CARGO_HOME` and `RUSTUP_HOME` already resolve to D:, so retain them. With `CARGO_TARGET_DIR` unset, the native build uses `apps/desktop/src-tauri/target` on D: (1,371 MiB observed). Leave this default to use the executable path above. For a future checkout on a cramped volume, set a project-specific `CARGO_TARGET_DIR` on a roomy drive for that shell and adjust the executable path accordingly.
-
-The default npm and pip caches on C: measured 351.1 and 693.5 MiB respectively. The workspace npm cache measured 369 MiB, the test WebView2 profile 9 MiB, and desktop dependencies 199 MiB on D:. The shell's default TEMP and TMP also point to C:. Use the session block above **before** installing or building. It affects future writes, leaves existing caches and toolchains in place, and changes no machine-wide settings. At audit time C: had about 56 MiB free and D: about 87 GiB.
-
-## Check the Windows development environment
-
-Run these commands in PowerShell from the repository root.
-
-```powershell
-git status --short --branch
-git --version
-node --version
-npm.cmd --version
-rustup show active-toolchain
-rustc -vV
-cargo --version
-python -B --version
-```
-
-| Component | Observed on December 11, 2026 |
+| Using FaceGallery | Engineering |
 | --- | --- |
-| Operating system and shell | Windows x64, build 26300.9974, Windows PowerShell 5.1 |
-| Git | 2.56.1.windows.2 |
-| Node.js and npm | 26.15.0 and 11.21.3 |
-| Rust | rustc and Cargo 1.100.1, rustup 1.29.3, stable x64 Windows MSVC toolchain |
-| Native build tools | Visual Studio Build Tools and Community with x86/x64 C++ tools, Windows SDK 10.0.26100.0 |
-| Desktop web runtime | Microsoft Edge WebView2 Runtime 158.0.4370.61 |
-| Backend interpreter | Python 3.11.9 via `python`. The separate `py -0p` launcher reported no registered interpreters. |
+| [User guide](docs/guide.md) · [People and Undo](docs/people-management.md) | [Development setup](docs/development.md) · [Windows packaging](docs/packaging.md) |
+| [Indexing and recovery](docs/indexing.md) · [Storage](docs/storage.md) | [Detection](docs/face-detection.md) · [Embeddings](docs/face-embeddings.md) |
+| [Recognition settings](docs/recognition.md) · [What's new](CHANGELOG.md) | [Release checks](docs/release-checklist.md) · [Performance](docs/performance.md) |
 
-To repeat the native prerequisite checks, look for a Visual Studio installation path, a matching SDK library, and a WebView2 version.
+## License
 
-```powershell
-$vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
-& $vswhere -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
-Get-Item "${env:ProgramFiles(x86)}\Windows Kits\10\Lib\*\um\x64\kernel32.lib"
-'HKLM:\SOFTWARE\WOW6432Node','HKLM:\SOFTWARE','HKCU:\SOFTWARE' | ForEach-Object {
-    Get-ItemProperty "$_\Microsoft\EdgeUpdate\Clients\*" -ErrorAction SilentlyContinue
-} | Where-Object { $_.name -eq 'Microsoft Edge WebView2 Runtime' } | Select-Object name,pv
-```
-
-## Desktop shell dependencies
-
-The shell uses the official React TypeScript template. Its npm and Cargo lockfiles live under `apps/desktop` and `apps/desktop/src-tauri`, respectively.
-
-| Package | Version used | Compatibility check |
-| --- | --- | --- |
-| create-tauri-app | 4.7.5 | Official scaffold generator. Select its React TypeScript template and npm. |
-| @tauri-apps/cli, @tauri-apps/api | 2.13.0 each | Tauri 2 desktop tooling and JavaScript API. Check generated Rust dependencies when scaffolding. |
-| react, react-dom | 19.3.1 each | The renderer declares React ^19.3.1. |
-| typescript | 5.9.3 | Preserves the TypeScript 5 baseline. [Upstream release](https://github.com/microsoft/TypeScript/releases/tag/v5.9.3) |
-| vite, @vitejs/plugin-react | 8.4.2, 6.3.1 | The plugin accepts Vite 8. Both declare Node ^20.19.0 or >=22.12.0. |
-| tailwindcss, @tailwindcss/vite | 4.3.5 each | The Tailwind plugin accepts Vite 8. |
-| shadcn | 4.24.1 | The CLI requires Node >=20.18.1. |
-
-To inspect the registry record for any candidate, substitute its package and exact version in this read-only query.
-
-```powershell
-npm.cmd view create-tauri-app@4.7.5 version engines repository.url
-```
-
-## Local development data
-
-Keep original photos outside the checkout. Use `private-fixtures/` for local test images and `local-data/` for generated data or machine-specific configuration. Git ignores these directories at any depth. Keep session tokens out of source files and logs.
-
-To verify ignore rules without creating private data, run:
-
-```powershell
-git check-ignore -v -- backend/.venv/example private-fixtures/example.jpg local-data/catalog.sqlite .env
-```
+FaceGallery's original code is available under the [MIT License](LICENSE). The models and dependencies have their own [third-party notices](THIRD_PARTY_NOTICES.md). Demo portraits are fictional and excluded from the installer.

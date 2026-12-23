@@ -105,3 +105,35 @@
 - Older catalogues get the Update library dialog once per session with a Later option. Updated the user guides. Fresh and current catalogues skip it.
 - Passed 137 backend tests, including appearance authentication, validation, persistence and preview behavior. Rechecked both new tests after adding a 384-pixel assertion. Passed TypeScript/Vite, Rust formatting and three locked Rust release tests. An isolated Edge test with a mock bridge checked keyboard and wheel zoom, 21 People cards, dark styling, photo sizing and scroll restoration. Packaging remains paused.
 - The no-bundle Windows release build succeeded. The user verified the upgrade, zoom, portrait layout and album navigation in an isolated Windows window. The v6 to v7 upgrade created one backup. Photos, faces, detection runs, embeddings, people, match results and correction history matched that backup. SQLite integrity and foreign keys passed. A second launch retained both zoom levels and saved the Dark preference. No personal catalogue was migrated.
+
+## 2026-12-17 - Milestone 10, local Windows candidate
+
+- Pushed the approved 9.3 source to GitHub main as 7cfd458. Kept 0.2.0 local. Preserved the existing app identifier, original paths and catalogue format. Added server-side People paging, a gallery index, bounded preview rendering, recognition cache reuse, per-mode thread limits, concurrent native reads and a single-instance guard.
+- Added the frozen backend, verified models and notices, offline WebView2 packaging, uninstall safeguards, the FaceGallery Windows build and a checksum. The first desktop test left a picker open. Added a parent-exit watcher and verified automatic shutdown in the replacement package.
+- Passed 140 Python tests, pip check, model verification, both recognition evaluations, application, indexing and matching benchmarks, TypeScript/Vite, Rust formatting and three locked Rust release tests. Built the packaged shell and NSIS installer, rebundled with the picker fix and verified the installer contents. Rebuilt the developer executable separately with --no-bundle.
+- The user confirmed the disposable packaged desktop, album, zoom and picker flow. The final service restart check compared saved rows in a public sample catalogue. No personal catalogue was upgraded. [Performance results](performance.md), [packaging](packaging.md) and [qualification status](release-checklist.md) include the slower Balanced indexing tradeoff and open clean-machine, licensing and distribution gates.
+
+### 2026-12-17 - Installed release checks
+
+- Added a checked NSIS finalization step and an installed catalogue test script. Removed the generic AppData deletion option and unconditional startup entry removal. Verified first-launch dismissal and two per-user installations in a Unicode directory. The first build opened saved faces but failed to load models during fresh indexing. Switched YuNet and SFace to OpenCV's buffer APIs with hash verification before inference. Model versions and saved embedding compatibility are unchanged.
+- Passed 141 backend tests, model checks, dependency checks, PyInstaller verification, Tauri rebundling, NSIS finalization and all 1,421 installer input hashes. Reinstalled the corrected package and resumed the previously blocked job through all 84 public photos. Verified fresh indexing, schema 6 upgrade, automatic and manual backups, storage move, cache clearing, review and corrections with undo. The user verified installed photo actions. The pasted sample matched its original.
+- Removed the disposable installation after verification. Both uninstall checks passed. The final check found no remaining registration, shortcuts or running app and compared 101 unchanged files. See the [release checklist](release-checklist.md) for the checksum, warnings and remaining clean-system and distribution checks. Milestone 10 remains local and unsigned.
+
+## 2026-12-18 - Milestone 10.1, background Review saves
+
+- Added ordered background saves for confirming, rejecting and skipping sets. The UI leaves other sets available, preserves selections, shows failures and defers normal exit during saves. The service commits the edit, history and completion receipt together. Schema 7 and the recognition models are unchanged.
+- Batched reference queries and limited candidate lookups and UI refreshes. Added backend recovery tests, a synthetic benchmark and a production UI test with simulated slow saves. Updated the packaged catalogue test to check queued saves and Undo.
+- Passed 146 Python tests, three Rust tests, formatting, TypeScript/Vite, the Edge test and packaged sample checks. Verified a SQLite snapshot and applied the unsigned 0.2.1 update in place. Verified installation files and unchanged catalogue and configuration hashes. See [measurements](performance.md) and [release checks](release-checklist.md). A native check on a large library remains open.
+
+## 2026-12-19 - Milestone 10.2, background People saves
+
+- Created local checkpoint `8009a47` before changing the 0.2.1 source. Extended the existing Review queue to ordered renames and merges on schema 7. Kept confirmation, failure recovery, Undo and the existing storage identifier.
+- Added nonblocking merge previews, pending name updates, per-person conflict checks and shared save status. Kept users on the current screen after confirmation.
+- Passed 149 tests with `python -B -m pytest backend/tests -q`, `npm.cmd --prefix apps/desktop run build`, Rust formatting, the extended headless Edge test and packaged catalogue checks. See [release checks](release-checklist.md) for the burst, restart and Undo tests.
+- Backed up and verified the catalogue before the local 0.2.2 update. Checked the installed binaries, 1,419 resources, a disposable service restart and unchanged catalogue and settings hashes. Native responsiveness on a personal library still needs user feedback.
+
+## 2026-12-23 - Milestone 10.3, Windows x64 prerelease
+
+- Prepared FaceGallery 0.2.3, its MIT license, third-party notices, installer checksum and [release notes](releases/v0.2.3.md). Updated the packaged restart check to read the desktop version. Kept schema 7 and storage paths unchanged.
+- Documented installation, upgrades, recognition, review and performance. Captured six light-mode screenshots from the running WebView2 app with an isolated catalogue of 16 fictional portraits. Confirmed both suggestions for Kai in Review and reopened the demo to verify four matching photos.
+- Passed the backend, delayed-save UI, packaged service and installer payload checks. See [release checks](release-checklist.md) for details and remaining clean-machine testing.

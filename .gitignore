@@ -33,6 +33,13 @@ backend/models/*.onnx
 *.[jJ][pP][eE][gG]
 *.[pP][nN][gG]
 !apps/desktop/src-tauri/icons/*.png
+# Reviewed screenshots of the isolated, fictional demo catalogue only
+!docs/images/library.png
+!docs/images/people.png
+!docs/images/album.png
+!docs/images/review.png
+!docs/images/detection.png
+!docs/images/people-after.png
 *.[wW][eE][bB][pP]
 *.npy
 *.npz
@@ -40,3 +47,8 @@ backend/models/*.onnx
 *.msi
 *.pem
 *.key
+
+# Personal notes and local development prompts
+/FaceGallery-Resume.md
+/CODEX_MASTER_PROMPT.md
+/SETUP_VSCODE_CODEX.md

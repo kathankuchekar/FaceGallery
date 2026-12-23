@@ -1,4 +1,6 @@
-﻿import { useState } from "react";
+﻿import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { recoverReviews, retryReview, useSaves } from "./reviewSaves";
 import { Aperture, Palette, FolderClock, FolderOpen, HardDrive, Images, ScanFace, UsersRound } from "lucide-react";
 import { SourceFolders, Storage } from "./Catalogue";
 import { Indexing, IndexIndicator } from "./Indexing";
@@ -27,13 +29,16 @@ const views = [
 
 export default function App() {
   useTheme();
+  const client=useQueryClient();
+  const saves=useSaves();
+  useEffect(()=>recoverReviews(client),[client]);
   const [view, setView] = useState<(typeof views)[number]>(views[0]);
 
 
   return (
     <div className="shell">
       <aside className="sidebar">
-        <div className="brand"><Aperture aria-hidden="true" />Face Photo Manager</div>
+        <div className="brand"><Aperture aria-hidden="true" />FaceGallery</div>
         <nav aria-label="Main navigation">
           {views.map((item) => (
             <Button key={item.name} variant="ghost" className="nav-item"
@@ -43,6 +48,12 @@ export default function App() {
           ))}
         </nav>
         <IndexIndicator open={()=>setView(views[3])}/>
+        {saves.issue ? <div role="alert">{saves.issue}
+          <Button variant="outline" size="sm" onClick={()=>void retryReview(client)}>Retry saving</Button>
+        </div> : saves.failed.length ? <Button variant="outline" size="sm"
+          onClick={()=>setView(views[saves.failed.some(j=>"edit" in j)?1:2])}>
+          {saves.failed.length} unsaved changes</Button> :
+          !!saves.pending.length && <small role="status">Saving changes · {saves.pending.length} pending</small>}
         <AppearanceWarning />
         <ServiceStatus />
       </aside>

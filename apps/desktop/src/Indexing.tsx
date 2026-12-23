@@ -14,7 +14,11 @@ type Status = {upgrade:true} | {upgrade:false;settings:Preferences;jobs:Job[];
 const key=["catalogue","indexing"];
 function useStatus(poll=false){
   return useQuery({queryKey:key,queryFn:()=>request<Status>({kind:"index_status"}),
-    refetchInterval:poll?1500:false,retry:1});
+    refetchInterval:poll?q=>{
+      const data=q.state.data;
+      return data && !data.upgrade && data.jobs.some(j=>["queued","scanning"].includes(j.status)||
+        (j.status==="complete" && j.phase!=="finished")) ? 1500 : 6000;
+    }:false,retry:1});
 }
 
 function label(j:Job,automatic:boolean){

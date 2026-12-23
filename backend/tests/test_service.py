@@ -38,7 +38,7 @@ def test_authenticated_service_and_parent_exit():
                 assert client.get("/health", headers={"Authorization": "Bearer wrong"}).status_code == 401
                 response = client.get("/health", headers={"Authorization": f"Bearer {token}"})
                 assert response.status_code == 200
-                assert response.json() == {"status": "ready", "version": "0.1.0"}
+                assert response.json() == {"status": "ready", "version": "0.2.3"}
                 assert client.get("/docs").status_code == 404
                 assert "access-control-allow-origin" not in response.headers
             child.stdin.close()

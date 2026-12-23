@@ -3,9 +3,50 @@ use tauri::{Manager, WindowEvent, menu::Menu, tray::TrayIconBuilder};
 
 pub struct TrayMode(AtomicBool);
 
+#[derive(Default)]
+struct ReviewExit {
+    saving: bool,
+    quit_requested: bool,
+}
+
+type ReviewGuard = std::sync::Mutex<ReviewExit>;
+
+fn defer_quit(app: &tauri::AppHandle) -> bool {
+    let state = app.state::<ReviewGuard>();
+    let mut guard = state.lock().unwrap();
+    guard.quit_requested = guard.saving;
+    guard.saving
+}
+
+// Only hold normal exit while the renderer hands off review decisions.
+// Accepted work is also recoverable from SQLite after unexpected exit.
+#[tauri::command]
+pub fn review_saving(
+    window: tauri::WebviewWindow,
+    saving: bool,
+    failed: bool,
+) -> Result<(), String> {
+    if window.label() != "main" {
+        return Err("Unknown window".into());
+    }
+    let state = window.state::<ReviewGuard>();
+    let mut guard = state.lock().map_err(|_| "Review state unavailable")?;
+    guard.saving = saving;
+    let quit = !saving && std::mem::take(&mut guard.quit_requested);
+    drop(guard);
+    if quit && failed {
+        let _ = window.show();
+        let _ = window.set_focus();
+    } else if quit {
+        window.app_handle().exit(0);
+    }
+    Ok(())
+}
+
 pub fn install(app: &tauri::App, window: tauri::WebviewWindow) -> tauri::Result<()> {
+    app.manage(ReviewGuard::default());
     let menu = Menu::new(app)?;
-    for (id, text) in [("open", "Open Face Photo Manager"), ("quit", "Quit")] {
+    for (id, text) in [("open", "Open FaceGallery"), ("quit", "Quit")] {
         menu.append(&tauri::menu::MenuItem::with_id(
             app,
             id,
@@ -15,7 +56,7 @@ pub fn install(app: &tauri::App, window: tauri::WebviewWindow) -> tauri::Result<
         )?)?;
     }
     let mut tray = TrayIconBuilder::with_id("background")
-        .tooltip("Face Photo Manager")
+        .tooltip("FaceGallery")
         .menu(&menu)
         .on_menu_event(|app, event| match event.id.as_ref() {
             "open" => {
@@ -25,7 +66,7 @@ pub fn install(app: &tauri::App, window: tauri::WebviewWindow) -> tauri::Result<
                     let _ = w.set_focus();
                 }
             }
-            "quit" => app.exit(0),
+            "quit" if !defer_quit(app) => app.exit(0),
             _ => (),
         });
     if let Some(icon) = app.default_window_icon() {
@@ -40,8 +81,12 @@ pub fn install(app: &tauri::App, window: tauri::WebviewWindow) -> tauri::Result<
                 if let Some(w) = handle.get_webview_window("main") {
                     if w.hide().is_ok() {
                         api.prevent_close();
+                        return;
                     }
                 }
+            }
+            if defer_quit(&handle) {
+                api.prevent_close();
             }
         }
     });

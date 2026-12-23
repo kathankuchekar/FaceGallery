@@ -100,9 +100,10 @@ pub async fn catalogue_action(
             .lock()
             .map_err(|_| "Service state unavailable")?;
         if slot.is_none() {
-            *slot = Some(service::Service::start(&backend.layout)?);
+            *slot = Some(Arc::new(service::Service::start(&backend.layout)?));
         }
-        let api = slot.as_ref().unwrap();
+        let api = Arc::clone(slot.as_ref().unwrap());
+        drop(slot);
         match action {
             Action::Appearance => api.request(Method::GET, "/appearance", None),
             Action::SetAppearance { payload } => {

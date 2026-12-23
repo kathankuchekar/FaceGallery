@@ -87,18 +87,20 @@ def representatives(db,active,params,photos,prefs,person=None):
         OR a.photo_id IN (SELECT value FROM json_each(:photos)) ORDER BY a.person_id,a.id""",args)
 
 
-def profiles(rows,prefs):
+def build_profile(entries, learn, quality):
+    pool = [sample(row) for row in entries]
+    return select([s for s in pool if s.reliable or s.confirmed],
+                  Preferences(learn=learn, quality=quality), entries[0]["available"])
+
+
+def profiles(rows,prefs,build=build_profile):
     from itertools import groupby
     groups={}
     for pid,entries in groupby(rows,key=lambda r:r["person_id"]):
-        pool=[]
-        available=0
-        for row in entries:
-            available=row["available"]
-            face=sample(row)
-            if face.reliable or face.confirmed:
-                pool.append(face)
-        chosen=select(pool,prefs,available)
+        # Immutable rows include IDs, quality, confirmations, active vectors and group size.
+        # A changed shortlist automatically misses the cache.
+        key = tuple(entries)
+        chosen = (build if len(key) <= 48 else build_profile)(key,prefs.learn,prefs.quality)
         if chosen:
             groups[pid]=chosen
     return groups

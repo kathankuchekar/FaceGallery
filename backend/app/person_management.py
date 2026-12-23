@@ -13,7 +13,7 @@ ID = Annotated[int,Field(strict=True,ge=1,le=2**53-1)]
 
 class ManagementRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    op: Literal["overview","album","faces","rename","merge","move","split","remove",
+    op: Literal["overview","browse","album","faces","rename","merge","move","split","remove",
                 "ignore","restore","cover","undo","summary"]
     people: list[ID] = Field(default_factory=list,max_length=500)
     faces: list[ID] = Field(default_factory=list,max_length=10000)
@@ -22,6 +22,10 @@ class ManagementRequest(BaseModel):
     fromPerson: ID | None = None
     name: str = Field(default="",max_length=120)
     mode: Literal["all","any","unassigned","ignored","group"] = "all"
+    search: str = Field("",max_length=256)
+    sort: Literal["count","new","az","za"] = "count"
+    filter: Literal["all","named","unnamed"] = "all"
+    all: bool = False
     page: int = Field(1,ge=1,le=10000000)
 
 
@@ -148,10 +152,61 @@ def correct_faces(db,req,name):
     return target
 
 
+class PersonEdit(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    op: Literal["rename", "merge"]
+    target: ID
+    people: list[ID] = Field(default_factory=list, max_length=500)
+    name: str = Field(default="", max_length=120)
+
+
+def apply_person_edit(db, req):
+    """One transaction shared by inline edits and the durable save worker."""
+    people = sorted(set(req.people))
+    if not req.target:
+        raise ValueError("Select a person.")
+    name = name_of(req.name)
+    label = "Rename person" if req.op == "rename" else "Merge people"
+    with change(db, label):
+        # Validate only the requested IDs against the same active rows as directory().
+        wanted = set(people) | {req.target}
+        params = dict(PARAMS, ids=json.dumps(sorted(wanted)))
+        available = db.execute("WITH active AS (" + ACTIVE + """
+            AND f.person_id IN (SELECT value FROM json_each(:ids)))
+            SELECT DISTINCT p.id FROM persons p JOIN active a ON a.person_id=p.id
+            LEFT JOIN person_options o ON o.person_id=p.id
+            WHERE o.merged_into IS NULL""", params)
+        if wanted != {row[0] for row in available}:
+            raise ValueError("Person is no longer available. Refresh People.")
+        if req.op == "merge":
+            merge(db, req, people)
+        if name or req.op == "rename":
+            db.execute("UPDATE persons SET name=?,is_user_named=? WHERE id=?",
+                       (name, int(bool(name)), req.target))
+    return {"message": "Saved · " + label, "person": req.target}
+
+
 def manage(cat,req):
     people = sorted(set(req.people))
     with cat.db() as db:
         require_schema(db)
+        if req.op=="browse":
+            if "directory" not in cat.read_cache:
+                cat.read_cache["directory"] = directory(db)
+            groups = cat.read_cache["directory"]
+            threshold = minimum(db)
+            visible = [g for g in groups if req.all or g["named"] or g["confirmed"] or g["count"]>=threshold]
+            text = req.search.casefold()
+            result = [g for g in visible if
+                      (req.filter=="all" or bool(g["named"])==(req.filter=="named"))
+                      and text in (g["name"]+" #"+str(g["id"])).casefold()]
+            if req.sort=="new":
+                result.sort(key=lambda g:-g["id"])
+            elif req.sort in ("az","za"):
+                result.sort(key=lambda g:g["name"].casefold(),reverse=req.sort=="za")
+            start=(req.page-1)*48
+            return dict(groups=result[start:start+48],total=len(result),visible=len(visible),
+                        hidden=len(groups)-len(visible),minimum=threshold,history=history(db))
         if req.op=="overview":
             return dict(groups=directory(db),minimum=minimum(db),history=history(db))
         if req.op=="album":
@@ -166,8 +221,13 @@ def manage(cat,req):
             undo(db,req.target)
             cat.matching.recheck=False
             return {"message":"Last change undone."}
+        if req.op in ("rename", "merge"):
+            result = apply_person_edit(db, req)
+            if req.op == "merge":
+                cat.matching.recheck = True
+            return result
         name = name_of(req.name)
-        labels = {"rename":"Rename person","merge":"Merge people","split":"Create person",
+        labels = {"split":"Create person",
                   "move":"Move faces","ignore":"Ignore faces","remove":"Unassign faces",
                   "restore":"Restore to unassigned","cover":"Change cover"}
         label = labels[req.op]
@@ -178,16 +238,7 @@ def manage(cat,req):
             available = {r["id"] for r in directory(db)}
             if not set(people)<=available or (target and target not in available):
                 raise ValueError("Person is no longer available. Refresh People.")
-            if req.op in ("rename","merge"):
-                if not target:
-                    raise ValueError("Select a person.")
-                if req.op=="merge":
-                    merge(db,req,people)
-                if name or req.op=="rename":
-                    db.execute("UPDATE persons SET name=?,is_user_named=? WHERE id=?",
-                               (name,int(bool(name)),target))
-            else:
-                target = correct_faces(db,req,name)
-        if req.op in ("move","merge","split"):
+            target = correct_faces(db,req,name)
+        if req.op in ("move","split"):
             cat.matching.recheck=True
         return {"message":"Saved · "+label,"person":target}

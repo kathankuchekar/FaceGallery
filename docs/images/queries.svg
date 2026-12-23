@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 382" width="1080" height="382" role="img" aria-labelledby="title desc">
+  <title id="title">Median time to read 50 photos from the catalogue</title>
+  <desc id="desc">First page 137.21 to 0.95 milliseconds. Page 500, 149.72 to 13.50. Page 1000, 158.06 to 21.89. Milestone 9.3 compared to 0.2.0.</desc>
+  <rect width="1080" height="382" rx="20" fill="#f7f6ef"/>
+  <g font-family="Segoe UI, Arial, sans-serif" fill="#183f34" font-size="19">
+    <text x="36" y="49" font-size="29" font-weight="600">Gallery query time</text>
+    <text x="36" y="82" fill="#4e635a">50,000 synthetic photo records · median of 20 reads · lower is faster</text>
+    <rect x="733" y="33" width="17" height="17" rx="4" fill="#d6a65f"/>
+    <text x="760" y="49">Milestone 9.3</text>
+    <rect x="924" y="33" width="17" height="17" rx="4" fill="#24624d"/>
+    <text x="953" y="49">v0.2.0</text>
+    <path d="M186 107 V339" stroke="#d5dbd4"/><text text-anchor="middle" x="186" y="364" fill="#4e635a" font-size="16">0 ms</text>
+    <path d="M370 107 V339" stroke="#d5dbd4"/><text text-anchor="middle" x="370" y="364" fill="#4e635a" font-size="16">40 ms</text>
+    <path d="M554 107 V339" stroke="#d5dbd4"/><text text-anchor="middle" x="554" y="364" fill="#4e635a" font-size="16">80 ms</text>
+    <path d="M738 107 V339" stroke="#d5dbd4"/><text text-anchor="middle" x="738" y="364" fill="#4e635a" font-size="16">120 ms</text>
+    <path d="M922 107 V339" stroke="#d5dbd4"/><text text-anchor="middle" x="922" y="364" fill="#4e635a" font-size="16">160 ms</text>
+    <g transform="translate(0 118)">
+      <text x="36" y="31" font-weight="600">First page</text>
+      <rect x="186" width="631.17" height="18" rx="3" fill="#d6a65f"/><text x="829.17" y="16">137.21 ms</text>
+      <rect x="186" y="27" width="4.37" height="18" rx="2" fill="#24624d"/><text x="202.37" y="43" font-weight="600">0.95 ms</text>
+    </g>
+    <g transform="translate(0 196)">
+      <text x="36" y="31" font-weight="600">Page 500</text>
+      <rect x="186" width="688.71" height="18" rx="3" fill="#d6a65f"/><text x="886.71" y="16">149.72 ms</text>
+      <rect x="186" y="27" width="62.10" height="18" rx="2" fill="#24624d"/><text x="260.10" y="43" font-weight="600">13.50 ms</text>
+    </g>
+    <g transform="translate(0 274)">
+      <text x="36" y="31" font-weight="600">Page 1,000</text>
+      <rect x="186" width="727.08" height="18" rx="3" fill="#d6a65f"/><text x="925.08" y="16">158.06 ms</text>
+      <rect x="186" y="27" width="100.69" height="18" rx="2" fill="#24624d"/><text x="298.69" y="43" font-weight="600">21.89 ms</text>
+    </g>
+  </g>
+</svg>

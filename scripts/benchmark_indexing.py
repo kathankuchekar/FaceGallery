@@ -26,7 +26,7 @@ def benchmark(root):
     cat.indexer.boot=False
     count=0
     try:
-        for n in (10,100,1000,10000):
+        for n in (10,100,1000,5000,10000):
             for i in range(count,n):
                 (photos/f"{i}.png").write_bytes(blob.getvalue())
             tracemalloc.start()
