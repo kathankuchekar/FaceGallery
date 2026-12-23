@@ -1,4 +1,3 @@
-"""Offline YuNet inference. Model weights are loaded only on demand."""
 import hashlib
 import json
 from pathlib import Path
@@ -9,7 +8,6 @@ MODELS = Path(__file__).resolve().parents[1] / "models"
 MANIFEST = json.loads((MODELS / "manifest.json").read_text("utf-8"))
 MODEL = MODELS / MANIFEST["artifact"]
 VERSION = hashlib.sha256(json.dumps(MANIFEST, sort_keys=True).encode()).hexdigest()
-# Retry policy is additive. Existing boxes, landmarks and cached results stay compatible.
 RETRY = {"version": 1, "edges": [640, 320], "quarter_turns_ccw": [0, 2, 1, 3],
          "upright_margin": 0.03}
 
@@ -18,8 +16,7 @@ def verify(path, manifest=MANIFEST, *, load=False):
     if path.is_file() and path.stat().st_size == manifest["bytes"]:
         with path.open("rb") as stream:
             if load:
-                # Windows OpenCV can fail to open Unicode paths. Pass the exact
-                # verified bytes to its in-memory ONNX loader instead.
+                # opencv can fail on unicode paths on windows
                 import numpy as np
                 data = stream.read(manifest["bytes"] + 1)
                 if hashlib.sha256(data).hexdigest() == manifest["sha256"]:
@@ -38,7 +35,6 @@ def prepare(path, edge):
         if width * height > 60_000_000:
             raise ValueError("Image exceeds the 60 MP detection limit.")
         orientation = header.getexif().get(274, 1)
-    # Explicitly handle all eight EXIF orientations, including mirrored PNGs.
     bgr = cv2.imdecode(np.fromfile(path, dtype=np.uint8), cv2.IMREAD_COLOR | cv2.IMREAD_IGNORE_ORIENTATION)
     if bgr is None or bgr.shape[:2] != (height, width):
         raise ValueError("Unable to decode the source image.")
@@ -86,7 +82,7 @@ def coordinates(rows, size, original):
 
 
 def unrotate(faces, turns, width, height):
-    """Map half-open box edges and pixel-center landmarks back to the displayed photo."""
+    # boxes use edges and landmarks use pixel centers
     result = []
     for x, y, w, h, score, points in faces:
         if turns == 1:
@@ -130,8 +126,6 @@ class Detector:
         if faces:
             return width, height, faces
 
-        # Large close-ups can exceed YuNet's useful scale. Prefer an upright
-        # match before trying rotations on photos with missing orientation tags.
         sizes = {min(edge, max(width,height)) for edge in RETRY["edges"]}
         reduced = [resize(source, edge) for edge in sorted(sizes, reverse=True)]
         best, best_score = [], 0
@@ -144,8 +138,6 @@ class Detector:
                 faces = self._pass(rotated, original)
                 if faces and turns:
                     faces = unrotate(faces, turns, width, height)
-                # A rotated face can trigger a weak upright hit with swapped
-                # landmarks. Choose one coherent pass, never combine duplicates.
                 score = max((f[4] for f in faces), default=0)
                 if not turns:
                     score += RETRY["upright_margin"]

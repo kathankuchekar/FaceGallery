@@ -1,4 +1,3 @@
-"""Verify locally by default. Download only when explicitly requested."""
 import argparse
 import sys
 from pathlib import Path

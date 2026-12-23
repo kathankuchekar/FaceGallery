@@ -247,7 +247,6 @@ def test_restart_after_pointer_cutover_keeps_new_writes(cat, tmp_path):
     destination.mkdir()
     new = Path(storage.relocate(cat, destination)["data"])
     scanned(cat, image(tmp_path/"photos"/"after-cutover.png").parent)
-    # Recreate the journal state seen after cutover but before journal cleanup.
     storage.write_json(cat.config/"migration.json", {"id": cat.catalogue_id, "old":str(old), "new":str(new)})
     cat.close()
     with reopened(cat) as again:

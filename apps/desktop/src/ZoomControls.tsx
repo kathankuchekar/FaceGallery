@@ -8,7 +8,6 @@ function update(grid:Grid, delta:number) {
   if (next !== current) void changeAppearance({[grid]:next});
 }
 
-// Only one grid is active at a time. Keep browser zoom out of the gallery.
 export function useGridZoom(grid:Grid, active=true) {
   const value = useAppearance(s => s.prefs[grid]);
   useEffect(() => {
@@ -44,7 +43,6 @@ export function useGridZoom(grid:Grid, active=true) {
   return value;
 }
 
-// Keep a visible card in view when the CSS grid reflows.
 export function useCardAnchor(zoom:number, visible=true) {
   const ref = useRef<HTMLDivElement>(null);
   const anchor = useRef<{id:string; top:number} | null>(null);

@@ -1,4 +1,3 @@
-"""One CPU worker. Only completed runs enter the persistent catalogue."""
 import base64
 import json
 import time
@@ -20,8 +19,7 @@ def upgrade(cat):
         if schema not in (1,2,3,4,5,6) or cat.detection.pending or cat.matching.running:
             raise ValueError("Finish pending work before upgrading.")
         saved = backup(cat)
-        # executescript commits any prior transaction. Begin inside the script
-        # so a verification exception rolls back every schema change.
+        # executescript commits any open transaction first
         db.executescript("BEGIN IMMEDIATE;\n" + "\n".join((V2,V3,V4,V5,V6,V7)[schema-1:]))
         verify(db, cat.catalogue_id)
         return {"message": "Smart review enabled. Backup saved as " + saved["name"]}
@@ -45,7 +43,6 @@ class DetectionService:
         self.errors = {}
 
     def release_idle(self):
-        # Serialized with inference and alignment previews by the same worker.
         self.detector=None
         self.embeddings.engine=None
 
@@ -103,7 +100,6 @@ class DetectionService:
                 if schema >= 5:
                     from .corrections import prior_faces, reconcile
                     prior = prior_faces(db, photo_id)
-                # Archive previous runs, including any linked manual assignments.
                 db.execute("UPDATE detection_runs SET active=0 WHERE photo_id=? AND active=1", (photo_id,))
                 run = db.execute("""INSERT INTO detection_runs(
                     photo_id,size,mtime_ns,version,manifest,width,height,face_count,duration_ms)

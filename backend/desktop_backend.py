@@ -1,4 +1,3 @@
-"""Allow only the desktop's three private entry points and a package self-test."""
 import multiprocessing
 import runpy
 import sys

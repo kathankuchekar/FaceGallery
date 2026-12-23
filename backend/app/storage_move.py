@@ -1,4 +1,3 @@
-"""Plan in the running service. Apply before the next WebView or indexer starts."""
 import hashlib
 import json
 import os
@@ -162,7 +161,7 @@ def migrate(cat,plan):
     if plan["id"]!=cat.catalogue_id:
         raise ValueError("Catalogue identity changed.")
     if conf.get("last_move")==plan["token"]:
-        return  # Already committed before an interruption.
+        return
     parent=Path(plan["path"])
     new=destination(cat,plan["scope"],parent)
     if (identity(parent.stat())!=plan["identity"] or plan["old"]!=cat.layout.wire()
@@ -192,7 +191,6 @@ def migrate(cat,plan):
     updated=dict(conf,cache=str(new.cache),scratch=str(new.scratch),profile=str(new.profile),
                  last_move=plan["token"],retired_storage=retired,
                  move_notice="Storage move verified. Check your albums before reclaiming space.")
-    # One atomic switch. With unchanged Data the settings file itself is the switch.
     write_json(new.data/"settings.json",updated)
     if new.data!=cat.layout.data:
         if read(new.data/"settings.json")!=updated:
@@ -201,7 +199,6 @@ def migrate(cat,plan):
 
 
 def apply_pending(install,config):
-    # Catalogue owns the exclusive instance lock. No background tasks start here.
     cat=Catalogue(install,config)
     try:
         path=config/PENDING
@@ -245,7 +242,7 @@ def cleanup(cat,receipt):
                  or key=="profile" and rel.parts[0] in ("EBWebView","Default","Crashpad","BrowserMetrics","Local State"))
         if not allowed or p.suffix.lower() in (".jpg",".jpeg",".webp",".png"):
             raise ValueError("Unrecognized files in this copy. Nothing removed.")
-    # Never recursively delete a tree. Only remove the enumerated, verified files.
+    # only remove files verified above
     for p in paths:
         p.unlink()
     for directory,_,_ in os.walk(root,topdown=False):

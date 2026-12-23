@@ -1,5 +1,3 @@
-"""Resolve live source memberships and maintain a bounded, disposable JPEG cache."""
-
 import base64
 import io
 import json
@@ -107,7 +105,6 @@ def thumbnail(cat, photo_id):
 
 
 def cached_preview(cat, photo_id, suffix, renderer, validate=None):
-    # Striped locks coalesce duplicate requests without an unbounded lock map.
     with cat.preview_keys[hash((photo_id, suffix)) % len(cat.preview_keys)], cat.preview_slots:
         return _preview(cat, photo_id, suffix, renderer, validate)
 

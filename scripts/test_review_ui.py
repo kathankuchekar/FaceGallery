@@ -1,4 +1,3 @@
-"""Run the production React bundle in isolated Edge with intentionally delayed review saves."""
 import argparse
 from pathlib import Path
 import re

@@ -84,7 +84,6 @@ class Catalogue:
                     db.execute("INSERT INTO app_metadata VALUES ('catalogue_id',?)", (self.catalogue_id,))
                 elif version not in (1, 2, 3, 4, 5, 6, 7):
                     raise ValueError("Unsupported catalogue version")
-                # Order the virtual grid directly from an index, including deep pages.
                 db.execute("CREATE INDEX IF NOT EXISTS photos_gallery ON photos(name COLLATE NOCASE,id)")
                 identity_row = db.execute("SELECT value FROM app_metadata WHERE key='catalogue_id'").fetchone()
                 if not identity_row or identity_row[0] != self.catalogue_id:
@@ -265,7 +264,6 @@ class Catalogue:
         row = db.execute("SELECT * FROM photos WHERE path_key=?", (key(path),)).fetchone()
         if row and row["identity"] != fid:
             db.execute("UPDATE photos SET path_key=NULL WHERE id=?", (row["id"],))
-            # The previous file keeps its ID and corrections as an inactive historical record.
             db.execute("DELETE FROM photo_sources WHERE photo_id=?", (row["id"],))
             row = None
         if not row:

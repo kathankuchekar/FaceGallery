@@ -62,13 +62,10 @@ pub fn run() {
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![backend_health,catalogue::catalogue_action,background::login,background::tray_mode,background::review_saving])
         .setup(|app| {
-            // Disposable verification runs can isolate both the pointer and default folders.
             let test_home = std::env::var_os("FPM_DEV_HOME").map(PathBuf::from);
             let config = test_home.as_ref().map(|p| p.join("config")).unwrap_or(app.path().app_config_dir()?);
             let defaults = test_home.map(|p| p.join("storage")).unwrap_or(app.path().app_local_data_dir()?.join("Storage"));
-            // Windows can map config and data into the same OS directory.
             let config = config.join("bootstrap");
-            // Lock before storage setup, WebView creation and backend startup can race.
             std::fs::create_dir_all(&config)?;
             let guard = std::fs::File::options().read(true).write(true).create(true)
                 .truncate(false).open(config.join("window.lock"))?;

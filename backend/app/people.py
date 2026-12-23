@@ -1,4 +1,3 @@
-"""Global person groups. The matching worker never opens an original photo."""
 import io
 from functools import lru_cache
 import json
@@ -40,7 +39,6 @@ def minimum(db):
 
 
 def snapshot(db, source=None):
-    # Load a bounded set of examples per identity plus same-photo exclusions for this batch.
     params = dict(PARAMS,source=source,**CONFIG)
     fresh = db.execute("SELECT * FROM ("+ACTIVE+""") a WHERE person_id IS NULL
         AND outcome IS NULL AND (:source IS NULL OR EXISTS(SELECT 1 FROM photo_sources m
@@ -105,7 +103,6 @@ def commit(db, rows, decisions, duration, source=None, prefs=None):
     allocated = {pid:db.execute("INSERT INTO persons DEFAULT VALUES").lastrowid for pid in new}
     for face,(mode,pid,score) in decisions.items():
         pid = allocated.get(pid,pid)
-        # A replacement embedding for the same face must honor earlier rejections.
         rejected = db.execute("""SELECT 1 FROM face_embeddings e JOIN match_candidates c
             ON c.embedding_id=e.id WHERE e.face_id=? AND c.person_id=? AND c.decision='different'""",
             (face,pid)).fetchone()
@@ -265,7 +262,6 @@ class Matching:
                 side = 1.35*max(w,h)
                 if side<1 or side>2*max(image.size):
                     raise ValueError("Invalid preview dimensions.")
-                # Shift edge portraits into the photo instead of padding with black.
                 side = min(round(side), image.width, image.height)
                 left = min(max(0, round(x+(w-side)/2)), image.width-side)
                 top = min(max(0, round(y+(h-side)/2)), image.height-side)

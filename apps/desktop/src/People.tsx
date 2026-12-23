@@ -50,7 +50,6 @@ export function People({review}:{review:boolean}) {
   });
   const needDetails=!!album || (!!edit && edit.op!=="rename");
   const details=useRecord<Overview>({op:"overview"},needDetails);
-  // Keep this confirmation snapshot independent of background directory refreshes.
   const preview=useQuery({
     queryKey:["mergePreview",merge?.people], enabled:!!merge, gcTime:0,
     retry:false, refetchOnWindowFocus:false, refetchOnReconnect:false,

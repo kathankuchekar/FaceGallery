@@ -1,4 +1,3 @@
-"""Restartable background indexing. SQLite owns the queue and completed stages."""
 from pathlib import Path
 import sqlite3
 import threading
@@ -36,7 +35,7 @@ LATEST = """SELECT s.id,s.path,s.identity,s.recursive,s.display_name,j.id AS job
     FROM source_folders s LEFT JOIN indexing_jobs j ON j.id=(
     SELECT max(id) FROM indexing_jobs WHERE source_id=s.id) WHERE s.enabled ORDER BY s.id"""
 
-# A completed zero-face run is a hit. Embeddings are independently versioned.
+# zero faces still counts as a completed scan
 QUEUE = """INSERT OR IGNORE INTO pending_photos(job,photo)
     SELECT :job,p.id FROM photo_sources m JOIN photos p ON p.id=m.photo_id
     LEFT JOIN detection_runs d ON d.photo_id=p.id AND d.active AND d.version=:detector
@@ -266,7 +265,6 @@ class Indexer:
         self.last=r["id"]
         self.selected=r["job"]
         if prefs.mode != self.cpu_mode:
-            # Configure OpenCV on the serial vision worker between inference jobs.
             def threads():
                 import cv2
                 cv2.setNumThreads({"Eco":1,"Balanced":3,"Performance":6}[prefs.mode])
@@ -356,7 +354,6 @@ class Indexer:
                                ("Check disk space and model installation, then resume.",job))
                     return
                 if reason.startswith("Image unavailable") and item["status"]=="indexed":
-                    # A disconnected root must not mark every queued image as corrupt.
                     try:
                         if identity(root.stat())!=row["identity"]:
                             return

@@ -1,4 +1,3 @@
-"""Validate a new backend build and generate a Tauri resource map and notice inventory."""
 from pathlib import Path
 from importlib import metadata
 import json
@@ -64,7 +63,6 @@ if __name__=="__main__":
         raise ValueError("Unexpected staging directory")
     if not (bundle/"FaceGallery-Backend.exe").is_file():
         raise ValueError("Missing frozen backend")
-    # Omit unused video codecs and scikit-learn example datasets from the release.
     stage = Path(tempfile.mkdtemp(prefix="resources-",dir=STAGE))
     clean = stage/"Backend"
     def skip(directory,names):

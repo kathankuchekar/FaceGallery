@@ -1,4 +1,3 @@
-"""Aggregate timings only. Optional read-only source, isolated temporary catalogue."""
 from pathlib import Path
 import argparse
 import sys

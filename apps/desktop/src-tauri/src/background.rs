@@ -18,8 +18,7 @@ fn defer_quit(app: &tauri::AppHandle) -> bool {
     guard.saving
 }
 
-// Only hold normal exit while the renderer hands off review decisions.
-// Accepted work is also recoverable from SQLite after unexpected exit.
+// exit can resume once edits are queued
 #[tauri::command]
 pub fn review_saving(
     window: tauri::WebviewWindow,

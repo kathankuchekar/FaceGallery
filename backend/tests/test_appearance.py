@@ -42,7 +42,6 @@ def test_portrait_edges_and_cache_version(cat,tmp_path,monkeypatch):
     seed(cat,folder,{"edge.png":[vector(0)]})
     with cat.db() as db:
         db.execute("UPDATE faces SET width=340,height=400 WHERE id=1")
-    # The fixture is solid green and the face touches both top and left edges.
     preview = cat.matching.preview(1)
     with Image.open(io.BytesIO(base64.b64decode(preview.split(",")[1]))) as crop:
         assert crop.size == (384,384)

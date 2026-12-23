@@ -1,4 +1,3 @@
-"""CPU SFace alignment and normalized, little-endian float32 storage."""
 import hashlib
 import json
 

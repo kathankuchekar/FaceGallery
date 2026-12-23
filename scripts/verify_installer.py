@@ -1,4 +1,3 @@
-"""Cross-check the unsigned solid-zlib NSIS payload without installing or extracting it."""
 from hashlib import file_digest, sha256
 from pathlib import Path
 import json
@@ -11,8 +10,7 @@ RELEASE = ROOT / "apps/desktop/src-tauri/target/release"
 
 
 def payload_digests(installer):
-    # One raw deflate stream of length-prefixed NSIS blocks. Stream large
-    # resources (including the offline WebView2 installer) in bounded chunks.
+    # all blocks share one deflate stream
     with installer.open("rb") as stream:
         header = stream.read(1024 * 1024)
         start = header.find(b"\xef\xbe\xad\xdeNullsoftInst") - 4

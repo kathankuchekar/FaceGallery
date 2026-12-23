@@ -1,4 +1,3 @@
-"""Exercise the built sidecar without developer PATH entries or personal storage."""
 from contextlib import closing
 import argparse
 import json
@@ -20,7 +19,6 @@ from app.storage import Layout, initialize
 
 
 def check_picker(exe, home, env):
-    """Keep the picker open while its disposable parent vanishes."""
     import _winapi
 
     driver = """

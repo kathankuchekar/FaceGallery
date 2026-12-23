@@ -1,5 +1,3 @@
-"""Native first-run dialog. Stdout is the private startup protocol."""
-
 import json
 import os
 import sys

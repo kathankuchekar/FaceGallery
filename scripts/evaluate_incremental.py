@@ -1,4 +1,3 @@
-"""Replay labeled public faces in shuffled 24-photo batches, with no catalogue writes."""
 from collections import Counter, defaultdict
 from time import perf_counter
 import numpy as np

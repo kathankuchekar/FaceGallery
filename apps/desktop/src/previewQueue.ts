@@ -1,6 +1,6 @@
 import { request } from "./Catalogue";
 
-// Match the two backend render slots. Skip requests for tiles scrolled out of view.
+// match the two backend render slots
 const pending: Array<() => void> = [];
 let active = 0;
 

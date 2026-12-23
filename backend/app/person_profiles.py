@@ -1,4 +1,3 @@
-"""Versioned local appearance selection. Do not persist extra biometric vectors."""
 import json
 from typing import Literal
 
@@ -25,7 +24,6 @@ def settings(db):
 
 
 def image_quality(image,face):
-    """Ranking only, computed while the original is already decoded."""
     import cv2
     x,y,w,h=[int(face[k]) for k in ("x","y","width","height")]
     crop=image[max(0,y):y+h,max(0,x):x+w]
@@ -56,7 +54,6 @@ def sample(row):
 
 
 def select(pool,prefs,available=None):
-    # A single photo cannot vote twice. Penalize nearly identical burst frames.
     count=len(pool) if available is None else available
     limit=3 if count<=3 else 5 if count<=10 else 8 if count<=30 else 12 if count<=100 else 16
     ranked=sorted(pool,key=lambda s:(-int(prefs.learn and s.confirmed),
@@ -72,7 +69,6 @@ def select(pool,prefs,available=None):
 
 
 def representatives(db,active,params,photos,prefs,person=None):
-    # Keep a bounded shortlist for each ID plus same-photo exclusions for this batch.
     args=dict(params,**CONFIG,photos=json.dumps(photos),learn=prefs.learn,
               quality=prefs.quality,person=person)
     return db.execute("WITH assigned AS (SELECT a.*,q.quality AS visual, "
@@ -97,8 +93,6 @@ def profiles(rows,prefs,build=build_profile):
     from itertools import groupby
     groups={}
     for pid,entries in groupby(rows,key=lambda r:r["person_id"]):
-        # Immutable rows include IDs, quality, confirmations, active vectors and group size.
-        # A changed shortlist automatically misses the cache.
         key = tuple(entries)
         chosen = (build if len(key) <= 48 else build_profile)(key,prefs.learn,prefs.quality)
         if chosen:

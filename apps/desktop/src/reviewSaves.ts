@@ -31,8 +31,6 @@ export function affectedPeople(job:Job) {
   return job.edit.op==="merge" ? job.edit.people : [job.edit.target];
 }
 
-// Use the same projection for pending edits and confirmed cache updates.
-// The backend supplies distinct photo counts after a merge.
 export function projectPeople(groups:Group[], jobs:Job[]) {
   let result=groups;
   for(const job of jobs) {
@@ -49,8 +47,7 @@ function updateLists(client:QueryClient, jobs:Job[], history:Edit[]) {
   const reviews=jobs.filter((job):job is ReviewJob=>"ids" in job);
   const ids = new Set(reviews.flatMap(j=>j.ids));
   const remaining = reviews.filter(j=>j.decision!=="skip").reduce((n,j)=>n+j.ids.length,0);
-  // Discard in-flight pages before merging receipts. A stale result must not
-  // bring an already confirmed suggestion back while the next page loads.
+  // stale pages can bring back confirmed suggestions
   const key = ["catalogue","manage",{op:"queue"}];
   void client.cancelQueries({queryKey:key,predicate:q=>q.state.data!==undefined});
   client.setQueriesData<Page>({queryKey:key}, page=>page && ({
@@ -74,7 +71,6 @@ function updateLists(client:QueryClient, jobs:Job[], history:Edit[]) {
     });
   }
   clearTimeout(refresh);
-  // Coalesce rapid clicks. Portraits and Library thumbnails remain valid.
   refresh=setTimeout(()=>{
     void client.invalidateQueries({queryKey:["catalogue","indexing"]});
     void client.invalidateQueries({
@@ -88,8 +84,6 @@ function updateLists(client:QueryClient, jobs:Job[], history:Edit[]) {
   },250);
 }
 
-// One process-wide sender survives switching tabs and navigating away from Review.
-// The backend commits an intent before acknowledging it, then drains intents in order.
 async function pump(client:QueryClient) {
   if(sending) return;
   sending=true;

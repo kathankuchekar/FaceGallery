@@ -1,4 +1,3 @@
-"""Exercise real scanning, queue creation and result reuse on disposable small PNGs."""
 from io import BytesIO
 from pathlib import Path
 import sys
@@ -51,7 +50,6 @@ def benchmark(root):
                   "cpu seconds",round(time.process_time()-cpu,3),"Python peak KiB",tracemalloc.get_traced_memory()[1]//1024,
                   "max gallery read ms",round(1000*max(latency,default=0)),flush=True)
             tracemalloc.stop()
-            # Synthetic completed detections isolate scan throughput from inference.
             with cat.db() as db:
                 db.execute("""INSERT INTO detection_runs(photo_id,size,mtime_ns,version,manifest,width,height,face_count,duration_ms)
                     SELECT id,size,mtime_ns,?,'{}',32,32,0,0 FROM photos WHERE id>?""",(VERSION,count))

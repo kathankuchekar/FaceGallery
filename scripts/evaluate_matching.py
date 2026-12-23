@@ -1,4 +1,3 @@
-"""Evaluate on the local AT&T Laboratories Cambridge / ORL archive, never user files."""
 import hashlib
 import json
 from pathlib import Path

@@ -1,5 +1,3 @@
-"""Run the development health service until Enter, using an in-memory session."""
-
 import json
 import secrets
 import subprocess

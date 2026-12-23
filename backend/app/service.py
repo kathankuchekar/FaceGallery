@@ -1,5 +1,3 @@
-"""Authenticated loopback service started by the desktop supervisor."""
-
 import json
 import os
 import sqlite3
@@ -52,13 +50,11 @@ def main():
         raise ValueError("Invalid desktop session")
     config = os.environ.get("FPM_CONFIG_DIR")
     if config and os.name == "nt":
-        # Load native libraries on the main thread before the server starts.
-        # Leave model verification and inference on the on-demand worker.
         try:
             import cv2
             from sklearn.cluster import AgglomerativeClustering
         except (ImportError, OSError):
-            pass  # Detection reports missing dependencies. Browsing stays available.
+            pass
     catalogue = Catalogue(Path(os.environ["FPM_INSTALL_DIR"]), Path(config)) if config else None
     if catalogue:
         catalogue.indexer.start()

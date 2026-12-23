@@ -1,5 +1,3 @@
-"""First-run storage contract shared by the native picker and service."""
-
 import json
 import os
 import shutil
@@ -13,7 +11,7 @@ from filelock import FileLock
 
 
 MIB = 1024**2
-MIN_FREE = 64 * MIB  # Startup headroom, independent of future library size.
+MIN_FREE = 64 * MIB
 
 
 def existing_parent(path: Path) -> Path:
@@ -81,7 +79,6 @@ def check_volume(path: Path) -> None:
 
 
 def recommended_parent(install: Path, config: Path) -> Path | None:
-    """Keep development storage outside target/ and use a sibling for installed builds."""
     project = Path(__file__).resolve().parents[2]
     if os.environ.get("FPM_DEV_HOME"):
         parent = config.parent / "local-data"
@@ -116,7 +113,6 @@ def initialize(layout: Layout, install: Path, config: Path) -> Layout:
             with tempfile.TemporaryFile(dir=path):
                 pass
         catalogue = uuid4().hex
-        # A failed pointer write must leave the first-run selection usable for retry.
         with ExitStack() as rollback:
             for name in ("logs", "backups"):
                 folder = layout.data / name

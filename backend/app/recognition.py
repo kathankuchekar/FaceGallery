@@ -1,4 +1,3 @@
-"""ID-only review operations. Matching never opens source images."""
 from collections import Counter
 import hashlib
 import json
@@ -45,8 +44,6 @@ def parameters(db,show=False):
 
 
 def checked(db,ids,target):
-    # Revalidate just the requested candidates and one active target member.
-    # Avoid grouping every person or fetching biometric vectors for an edit.
     args=dict(PARAMS,pid=target,ids=json.dumps(ids))
     target_exists=db.execute("SELECT 1 FROM ("+ACTIVE+""" AND f.person_id=:pid)
         WHERE person_id=:pid LIMIT 1""",args).fetchone()
@@ -89,7 +86,6 @@ def queue(db,req,prefs):
     sets=[]
     for r in rows:
         face=sample(r)
-        # Only group mutually similar candidates from different photographs.
         for part in sets:
             leader=part[0][0]
             if (prefs.grouped and r["pid"]==leader["pid"] and r["decision"]==leader["decision"]
@@ -99,7 +95,6 @@ def queue(db,req,prefs):
         else:
             sets.append([(r,face)])
     cards=[]
-    # Fetch reference portraits for the whole page in one query.
     targets=sorted({part[0][0]["pid"] for part in sets})
     subset=ACTIVE+" AND f.person_id IN (SELECT value FROM json_each(:targets))"
     pool=representatives(db,subset,dict(PARAMS,targets=json.dumps(targets)),[],prefs)

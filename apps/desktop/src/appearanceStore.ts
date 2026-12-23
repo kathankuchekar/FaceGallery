@@ -27,7 +27,6 @@ export async function load() {
   }
 }
 
-// While a write is in flight, collapse slider movements into the latest value.
 export async function changeAppearance(patch: Partial<Preferences>) {
   const {prefs, status} = useAppearance.getState();
   if (status === "loading" || status === "failedLoad") return;

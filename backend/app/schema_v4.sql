@@ -3,7 +3,6 @@ CREATE TABLE clustering_runs(
  id INTEGER PRIMARY KEY, algorithm TEXT NOT NULL, config TEXT NOT NULL,
  started_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, duration_ms INTEGER NOT NULL,
  processed INTEGER NOT NULL, created INTEGER NOT NULL, suggested INTEGER NOT NULL);
--- faces.person_id remains the sole current assignment. Existing assignments are protected.
 ALTER TABLE faces ADD COLUMN confirmed INTEGER NOT NULL DEFAULT 0;
 UPDATE faces SET confirmed=1 WHERE person_id IS NOT NULL;
 CREATE TABLE match_results(

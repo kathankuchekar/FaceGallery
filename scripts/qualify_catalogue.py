@@ -1,4 +1,3 @@
-"""Exercise an installed backend with isolated storage and a disposable test catalogue."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing, contextmanager

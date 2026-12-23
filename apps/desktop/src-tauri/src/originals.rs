@@ -51,7 +51,6 @@ pub fn perform(
     if matches!(operation, Operation::Copy) {
         return copy_file(owner, &path);
     }
-    // Shell extensions run in a COM apartment on this worker thread.
     unsafe {
         if CoInitializeEx(null(), COINIT_APARTMENTTHREADED as u32) < 0 {
             return Err("Cannot initialize Windows Shell".into());
@@ -84,7 +83,7 @@ pub fn perform(
 }
 
 fn drop_list(path: &[u16]) -> Vec<u8> {
-    // DROPFILES: offset, POINT, fNC, fWide, followed by two terminating UTF-16 nulls.
+    // the file list ends with two null characters
     let mut bytes: Vec<u8> = [20u32, 0, 0, 0, 1]
         .into_iter()
         .flat_map(u32::to_le_bytes)
@@ -116,7 +115,7 @@ impl Block {
         if unsafe { SetClipboardData(format, self.0) }.is_null() {
             return Err("Unable to copy the file. Try again.".into());
         }
-        std::mem::forget(self); // Windows now owns this allocation.
+        std::mem::forget(self); // windows now owns this memory
         Ok(())
     }
 }
@@ -131,7 +130,7 @@ impl Drop for Block {
 
 fn copy_file(owner: HWND, path: &[u16]) -> Result<(), String> {
     let files = Block::new(&drop_list(path))?;
-    let effect = Block::new(&1u32.to_le_bytes())?; // DROPEFFECT_COPY
+    let effect = Block::new(&1u32.to_le_bytes())?; // request a copy
     unsafe {
         let format = RegisterClipboardFormatW(windows_sys::w!("Preferred DropEffect"));
         if format == 0 || OpenClipboard(owner) == 0 {
@@ -140,8 +139,8 @@ fn copy_file(owner: HWND, path: &[u16]) -> Result<(), String> {
         let result = if EmptyClipboard() == 0 {
             Err("Clipboard unavailable".into())
         } else {
-            effect.publish(format).and_then(|_| files.publish(15))
-        }; // CF_HDROP
+            effect.publish(format).and_then(|_| files.publish(15)) // file drop format
+        };
         CloseClipboard();
         result
     }

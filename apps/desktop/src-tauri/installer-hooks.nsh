@@ -1,5 +1,5 @@
 !macro NSIS_HOOK_PREUNINSTALL
-  ; Never let a generic AppData cleanup remove a bootstrap or local catalogue.
+  ; keep the catalogue on uninstall
   StrCpy $DeleteAppDataCheckboxState 0
 !macroend
 

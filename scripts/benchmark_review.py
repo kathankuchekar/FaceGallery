@@ -1,4 +1,3 @@
-"""Profile disposable review batches against 10,000 synthetic photos, without inference."""
 import sys
 import tempfile
 import time

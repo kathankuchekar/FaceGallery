@@ -277,7 +277,6 @@ def test_real_portrait_and_restart(cat, tmp_path, monkeypatch):
     source = tmp_path/"portrait"
     source.mkdir()
     with Image.open(portrait) as im:
-        # A repeated, enlarged portrait exercises both scaling and multiple boxes.
         pair = Image.new("RGB", (1024,512))
         pair.paste(im,(0,0))
         pair.paste(im,(512,0))

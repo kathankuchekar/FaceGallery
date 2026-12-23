@@ -1,4 +1,3 @@
-"""Deterministic CPU grouping. No all-library distance matrix."""
 from collections import defaultdict
 from dataclasses import dataclass
 
@@ -49,7 +48,6 @@ def clusters(samples, linkage="complete"):
 
 
 def closest(samples, groups):
-    """Rank by best representative. Keep the lowest supporting score and the runner-up."""
     if not samples:
         return []
     x = np.stack([s.vector for s in samples])
@@ -88,7 +86,7 @@ def consensus(s,refs,runner):
 
 
 def assign(samples, groups, seen, mode="conservative"):
-    """Negative IDs denote provisional groups for the caller to allocate transactionally."""
+    # negative ids are temporary
     decisions, novel = {}, []
     matches = closest(samples,groups)
     contenders = defaultdict(int)
@@ -114,7 +112,6 @@ def assign(samples, groups, seen, mode="conservative"):
         seen[pid] = {s.photo for s in group}
         for s in group:
             decisions[s.face] = ("automatic",pid,float(min(s.vector @ a.vector for a in group)))
-    # Isolated faces stay hidden. A borderline match is a suggestion only.
     for s,(pid,score,_,_) in zip(single,closest(single,created)):
         if pid and score >= CONFIG["review"] and s.photo not in seen[pid]:
             decisions[s.face] = ("review",pid,score)

@@ -1,4 +1,3 @@
-"""Build the per-user NSIS package with catalogue-preserving uninstall behavior."""
 from pathlib import Path
 import re
 import subprocess
@@ -6,8 +5,7 @@ from verify_installer import RELEASE, verify
 
 
 def customize(script):
-    # Tauri's hooks alone cannot remove the standard app-data checkbox or
-    # prevent unconditional deletion of a Run value named after the product.
+    # the default uninstaller may remove another startup entry
     def replace_block(start, end, replacement):
         nonlocal script
         if script.count(start) != 1 or script.count(end) != 1:

@@ -1,9 +1,7 @@
-"""Capture only edited metadata on this transaction's private SQLite connection."""
 import json
 import sqlite3
 from contextlib import contextmanager
 
-# The first column is always the primary key. No image or embedding fields.
 FIELDS = {
     "separate_people": ("id","first_id","second_id"),
     "persons": ("id","name","is_user_named"),

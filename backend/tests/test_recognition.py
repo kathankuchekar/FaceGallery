@@ -21,7 +21,6 @@ def undo(cat):
 
 
 def pending(cat,tmp_path):
-    # Two independent, strongly supporting references plus one weak example.
     seed(cat,tmp_path/"group",{"one.png":[vector(0)],"two.png":[vector(0,.80)],"three.png":[vector(0,.42)]})
     seed(cat,tmp_path/"other",{"new.png":[vector(0)],"again.png":[vector(0)]})
     with cat.db() as db:

@@ -1,4 +1,3 @@
-"""ID-only authenticated queries and transactional People corrections."""
 import json
 import unicodedata
 from typing import Annotated, Literal
@@ -78,13 +77,12 @@ def merge(db, req, people):
     others = json.dumps([p for p in people if p!=req.target])
     params = (req.target,others)
     if db.execute("PRAGMA user_version").fetchone()[0]>=7:
-        # Keep prior separations in force when a group acquires a new surviving ID.
+        # keep rejected matches separate after a merge
         for first,second in db.execute("SELECT first_id,second_id FROM separate_people").fetchall():
             if (first in people) != (second in people):
                 other=second if first in people else first
                 db.execute("INSERT OR IGNORE INTO separate_people(first_id,second_id) VALUES(?,?)",
                            sorted((req.target,other)))
-    # Keep the retired names and IDs for history. Move even disconnected memberships.
     db.execute("""UPDATE faces SET person_id=?,confirmed=1 WHERE person_id IN
         (SELECT value FROM json_each(?))""",(req.target,json.dumps(people)))
     db.execute("""UPDATE face_rules SET previous_person=? WHERE previous_person IN
@@ -161,14 +159,12 @@ class PersonEdit(BaseModel):
 
 
 def apply_person_edit(db, req):
-    """One transaction shared by inline edits and the durable save worker."""
     people = sorted(set(req.people))
     if not req.target:
         raise ValueError("Select a person.")
     name = name_of(req.name)
     label = "Rename person" if req.op == "rename" else "Merge people"
     with change(db, label):
-        # Validate only the requested IDs against the same active rows as directory().
         wanted = set(people) | {req.target}
         params = dict(PARAMS, ids=json.dumps(sorted(wanted)))
         available = db.execute("WITH active AS (" + ACTIVE + """

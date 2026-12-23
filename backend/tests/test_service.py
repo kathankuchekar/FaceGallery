@@ -53,8 +53,6 @@ def test_authenticated_service_and_parent_exit():
 
 @pytest.mark.skipif(not MODEL.is_file(), reason="Run scripts/verify_models.py --download")
 def test_first_detection_in_desktop_process(tmp_path):
-    # Exercise native imports with the parent pipe open and Uvicorn running.
-    # In-process API tests already have NumPy loaded and miss Windows hangs.
     install, config = tmp_path/"install", tmp_path/"config"
     install.mkdir()
     layout = initialize(Layout.proposed(tmp_path/"data",tmp_path/"cache"), install, config)

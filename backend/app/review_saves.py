@@ -1,4 +1,3 @@
-"""Ordered Review and People saves in the catalogue's existing metadata store."""
 from concurrent.futures import ThreadPoolExecutor
 import json
 import sqlite3
@@ -70,8 +69,6 @@ class ReviewSaves:
         state["failed"] = failed
         state["pending"].append(job)
         write(db, state)
-        # cat.db holds the catalogue lock through commit. The worker only sees
-        # committed entries, including after a restart during a save.
         if len(state["pending"]) == 1 or self.blocked:
             self.worker.submit(self.drain)
         return {"accepted": True}
@@ -94,15 +91,13 @@ class ReviewSaves:
                         else:
                             bulk(db, ReviewRequest(op="bulk", **job))
                     except ValueError as error:
-                        # Drop the entire edit, including its undo triggers.
                         db.rollback()
                         state["failed"].append(dict(job, error=str(error)))
                     else:
                         state["done"] = (state["done"] + [job["token"]])[-LIMIT:]
                         if job.get("decision") == "same" or job.get("edit", {}).get("op") == "merge":
                             self.cat.matching.recheck = True
-                    # A successful edit, undo history and receipt commit together.
+                    # commit the edit and its receipt together to prevent replay
                     write(db, state)
         except (OSError, sqlite3.Error):
-            # The pending intent survives disk errors. Retry only on request.
             self.blocked = True

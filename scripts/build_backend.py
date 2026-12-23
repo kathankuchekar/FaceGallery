@@ -1,4 +1,3 @@
-"""Create a Windows one-folder build in a new, ignored staging directory."""
 import importlib.metadata
 import json
 import os

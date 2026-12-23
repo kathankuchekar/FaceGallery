@@ -1,4 +1,3 @@
-"""Bounded comparison stress test. Synthetic normalized vectors only."""
 from pathlib import Path
 import sys
 import time

@@ -1,4 +1,3 @@
-"""Folder selection launched by the trusted desktop process."""
 import json
 import os
 import threading
@@ -7,7 +6,6 @@ import tkinter as tk
 from tkinter import filedialog
 
 def watch_desktop():
-    """The native dialog can remain open after the desktop exits on Windows."""
     if sys.platform != "win32":
         return
     import _winapi
@@ -15,7 +13,6 @@ def watch_desktop():
     try:
         parent = _winapi.OpenProcess(_winapi.SYNCHRONIZE, False, os.getppid())
     except OSError:
-        # The desktop already exited. This process owns no catalogue or files.
         raise SystemExit(1)
 
     def wait_for_exit():

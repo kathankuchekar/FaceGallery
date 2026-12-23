@@ -1,4 +1,3 @@
-"""One native change notification per registered root, with periodic reconciliation."""
 import ctypes
 import os
 from pathlib import Path
@@ -69,7 +68,7 @@ class Monitor:
                 continue
             if periodic or row["status"]=="offline":
                 self.due.setdefault(source,now)
-            # A recursive watch on our own database would trigger scans on every commit.
+            # watching the catalogue would trigger a scan on every save
             if any(p.is_relative_to(path) for p in excluded):
                 self.drop(source)
                 self.due.setdefault(source,now+60)

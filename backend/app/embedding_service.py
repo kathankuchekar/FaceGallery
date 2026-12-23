@@ -1,4 +1,3 @@
-"""Per-face commits on the catalogue's single vision worker."""
 import base64
 from pathlib import Path
 

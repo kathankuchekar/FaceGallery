@@ -1,4 +1,3 @@
-"""Reconcile manual choices only for an unambiguous, unchanged detection."""
 from collections import Counter
 
 
@@ -35,7 +34,6 @@ def reconcile(db, prior, run):
         if certain and old not in protected:
             continue
         if not certain:
-            # Never infer a manual identity from a changed original or ambiguous geometry.
             db.execute("INSERT INTO face_rules VALUES(?,'uncertain',NULL)",(face["id"],))
             continue
         if old["confirmed"] or old["named"] or old["cover_for"]:
